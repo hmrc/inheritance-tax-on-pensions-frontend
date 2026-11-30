@@ -18,7 +18,8 @@ package controllers
 
 import play.api.test.FakeRequest
 import connectors.InheritanceTaxOnPensionsConnector
-import pages.IndividualNamePage
+import org.jsoup.Jsoup
+import pages.{IndividualNamePage, WhoRepresentsEstatePage}
 import play.api.inject.bind
 import views.html.IndividualNameView
 import base.SpecBase
@@ -89,7 +90,13 @@ class IndividualNameControllerSpec extends SpecBase {
           val view = application.injector.instanceOf[IndividualNameView]
 
           status(result) mustEqual OK
-          contentAsString(result) mustEqual view(formProvider(journeyRole), srn, NormalMode, journeyRole)(using
+          contentAsString(result) mustEqual view(
+            formProvider(journeyRole),
+            srn,
+            NormalMode,
+            journeyRole,
+            representativeShortName = "PR"
+          )(using
             request,
             messages(application)
           ).toString
@@ -118,7 +125,8 @@ class IndividualNameControllerSpec extends SpecBase {
             formProvider(journeyRole).fill(individualName),
             srn,
             NormalMode,
-            journeyRole
+            journeyRole,
+            representativeShortName = "PR"
           )(using request, messages(application)).toString
         }
       }
@@ -191,10 +199,55 @@ class IndividualNameControllerSpec extends SpecBase {
           val result = controller.onSubmit(srn, NormalMode, journeyRole)(request)
 
           status(result) mustEqual BAD_REQUEST
-          contentAsString(result) mustEqual view(boundForm, srn, NormalMode, journeyRole)(using
+          contentAsString(result) mustEqual view(
+            boundForm,
+            srn,
+            NormalMode,
+            journeyRole,
+            representativeShortName = "PR"
+          )(using
             request,
             messages(application)
           ).toString
+        }
+      }
+    }
+
+    Seq(
+      RepresentativeType.PR -> "PR",
+      RepresentativeType.PPR -> "PPR"
+    ).foreach { case (representativeType, shortName) =>
+      s"must display the correct organisation name heading and title for $shortName" in {
+
+        val userAnswers = userAnswersWithPrDetails(
+          JourneyRole.PrOrganisation,
+          None
+        ).set(WhoRepresentsEstatePage, representativeType).success.value
+
+        val application = applicationBuilder(
+          userAnswers = Some(userAnswers),
+          usesSession = true
+        ).build()
+
+        running(application) {
+          val request = FakeRequest(GET, "/test-only/individual-name")
+          val controller = application.injector.instanceOf[IndividualNameController]
+
+          val result = controller.onPageLoad(
+            srn,
+            NormalMode,
+            JourneyRole.PrOrganisation
+          )(request)
+
+          status(result) mustEqual OK
+
+          val document = Jsoup.parse(contentAsString(result))
+
+          val expectedHeading =
+            s"Enter the full name of the $shortName at $organisationName"
+
+          document.select("h1").text() mustBe expectedHeading
+          document.title() must include(expectedHeading)
         }
       }
     }

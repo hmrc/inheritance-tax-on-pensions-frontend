@@ -16,10 +16,11 @@
 
 package viewmodels.CheckAnswers
 
-import play.api.test.Helpers.stubMessages
+import play.api.test.Helpers.{running, stubMessages}
+import pages.WhoRepresentsEstatePage
 import play.api.libs.json.Json
-import models.{CheckMode, JourneyRole, PrAddress}
-import play.api.i18n.Messages
+import models._
+import play.api.i18n.{Messages, MessagesApi}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import base.SpecBase
 
@@ -52,6 +53,43 @@ class PrIndividualCountrySummarySpec extends SpecBase {
         controllers.routes.AddressLookupStartController
           .start(srn, CheckMode, JourneyRole.PrIndividual)
           .url
+    }
+    "must display the correct country label for PR and PPR" in {
+
+      val application = applicationBuilder().build()
+
+      running(application) {
+        val realMessages =
+          application.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+
+        val address =
+          PrAddress("1 Street Road", None, None, "ABville", Some("AA1 1AA"), "GB")
+
+        Seq(
+          RepresentativeType.PR -> "Country of PR",
+          RepresentativeType.PPR -> "Country of PPR"
+        ).foreach { case (representativeType, expectedLabel) =>
+          val userAnswers = emptyUserAnswers
+            .copy(
+              data = Json.obj(
+                "prDetails" -> Json.obj(
+                  "individual" -> Json.toJson(address)
+                )
+              )
+            )
+            .set(WhoRepresentsEstatePage, representativeType)
+            .success
+            .value
+
+          val result = PrIndividualCountrySummary.row(
+            srn,
+            userAnswers,
+            _ => "United Kingdom"
+          )(using realMessages)
+
+          result.value.key.content.mustBe(Text(expectedLabel))
+        }
+      }
     }
   }
 }

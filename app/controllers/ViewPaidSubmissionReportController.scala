@@ -17,6 +17,7 @@
 package controllers
 
 import services.{CountryService, ReportRetrievalService}
+import utils.RepresentativeTypeHelper
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import com.google.inject.Inject
 import utils.CheckYourAnswersHelper.buildSummaryLists
@@ -70,7 +71,8 @@ class ViewPaidSubmissionReportController @Inject() (
           checkYourAnswersSummaryLists.prDetailsSummaryList,
           checkYourAnswersSummaryLists.paymentNoticeDetailsSummaryList,
           checkYourAnswersSummaryLists.beneficiaryList,
-          request.request.schemeDetails.schemeName
+          request.request.schemeDetails.schemeName,
+          RepresentativeTypeHelper.shortName(request.userAnswers)
         )
       )
     }

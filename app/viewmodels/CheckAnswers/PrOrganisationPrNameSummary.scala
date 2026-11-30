@@ -16,6 +16,7 @@
 
 package viewmodels.CheckAnswers
 
+import utils.RepresentativeTypeHelper
 import viewmodels.implicits._
 import play.twirl.api.HtmlFormat
 import pages.IndividualNamePage
@@ -31,7 +32,7 @@ object PrOrganisationPrNameSummary {
   def row(srn: SchemeId.Srn, answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(IndividualNamePage(JourneyRole.PrOrganisation)).map { answer =>
       SummaryListRowViewModel(
-        key = "prOrganisationName.checkYourAnswersLabel",
+        key = messages("prOrganisationName.checkYourAnswersLabel", RepresentativeTypeHelper.shortName(answers)),
         value = ValueViewModel(HtmlContent(HtmlFormat.escape(answer.displayFullNameAndTitle).toString)),
         actions = Seq(
           ActionItemViewModel(

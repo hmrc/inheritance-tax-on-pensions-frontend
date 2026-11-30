@@ -17,6 +17,7 @@
 package controllers
 
 import services.UserAnswersService
+import utils.RepresentativeTypeHelper
 import play.api.mvc._
 import pages._
 import controllers.actions._
@@ -61,7 +62,16 @@ class IndividualNameController @Inject() (
               case Some(individualName) => form.fill(individualName)
             }
 
-            Ok(view(preparedForm, srn, mode, journeyRole, organisationName(request.userAnswers, journeyRole)))
+            Ok(
+              view(
+                preparedForm,
+                srn,
+                mode,
+                journeyRole,
+                organisationName(request.userAnswers, journeyRole),
+                RepresentativeTypeHelper.shortName(request.userAnswers)
+              )
+            )
         }
       }
 
@@ -82,7 +92,14 @@ class IndividualNameController @Inject() (
                 formWithErrors =>
                   Future.successful(
                     BadRequest(
-                      view(formWithErrors, srn, mode, journeyRole, organisationName(request.userAnswers, journeyRole))
+                      view(
+                        formWithErrors,
+                        srn,
+                        mode,
+                        journeyRole,
+                        organisationName(request.userAnswers, journeyRole),
+                        RepresentativeTypeHelper.shortName(request.userAnswers)
+                      )
                     )
                   ),
                 individualName =>

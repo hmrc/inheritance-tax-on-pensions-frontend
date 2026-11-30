@@ -16,6 +16,7 @@
 
 package viewmodels.CheckAnswers
 
+import utils.RepresentativeTypeHelper
 import viewmodels.implicits._
 import pages.PrTypePage
 import controllers.routes
@@ -30,7 +31,7 @@ object PrTypeSummary {
   def row(srn: Srn, answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(PrTypePage).map { answer =>
       SummaryListRowViewModel(
-        key = "prType.checkYourAnswersLabel",
+        key = messages("prType.checkYourAnswersLabel", RepresentativeTypeHelper.shortName(answers)),
         value = ValueViewModel(messages(s"prType.${answer.toString}")),
         actions = Seq(
           ActionItemViewModel("site.change", routes.PrTypeController.onPageLoad(srn, CheckMode).url)

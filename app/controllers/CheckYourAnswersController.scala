@@ -17,6 +17,7 @@
 package controllers
 
 import services.{CountryService, ReportRetrievalService}
+import utils.RepresentativeTypeHelper
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import com.google.inject.Inject
 import pages.IHTPaymentReferencePage
@@ -69,7 +70,8 @@ class CheckYourAnswersController @Inject() (
                   checkYourAnswersSummaryLists.beneficiaryList,
                   continuePage,
                   submitBlocked = false,
-                  None
+                  None,
+                  RepresentativeTypeHelper.shortName(userAnswers)
                 )
               )
           }
@@ -91,7 +93,8 @@ class CheckYourAnswersController @Inject() (
           checkYourAnswersSummaryLists.beneficiaryList,
           continuePage,
           submitBlocked = false,
-          None
+          None,
+          RepresentativeTypeHelper.shortName(userAnswers)
         )
       )
     }
@@ -119,7 +122,8 @@ class CheckYourAnswersController @Inject() (
                   checkYourAnswersSummaryLists.beneficiaryList,
                   None,
                   submitBlocked = true,
-                  Some(request.request.schemeDetails.schemeName)
+                  Some(request.request.schemeDetails.schemeName),
+                  RepresentativeTypeHelper.shortName(userAnswers)
                 )
               )
             } else {

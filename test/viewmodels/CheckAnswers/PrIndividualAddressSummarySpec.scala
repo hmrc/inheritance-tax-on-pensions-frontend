@@ -16,11 +16,12 @@
 
 package viewmodels.CheckAnswers
 
-import play.api.test.Helpers.stubMessages
+import play.api.test.Helpers.{running, stubMessages}
+import pages.WhoRepresentsEstatePage
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import play.api.libs.json.Json
-import models.{JourneyRole, PrAddress}
-import play.api.i18n.Messages
+import models.{JourneyRole, PrAddress, RepresentativeType}
+import play.api.i18n.{Messages, MessagesApi}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import base.SpecBase
 
@@ -119,6 +120,47 @@ class PrIndividualAddressSummarySpec extends SpecBase {
       result mustBe defined
       result.value.value.content mustBe HtmlContent("33 AB Street<br>ABville")
     }
+    "must display the correct address label for PR and PPR" in {
 
+      val application = applicationBuilder().build()
+
+      running(application) {
+        val realMessages =
+          application.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+
+        val address = PrAddress(
+          addressLine1 = "33 AB Street",
+          addressLine2 = Some("AB Area"),
+          addressLine3 = Some("AB County"),
+          addressLine4 = "ABville",
+          postCode = Some("AA1 1AA"),
+          country = "GB"
+        )
+
+        Seq(
+          RepresentativeType.PR -> "Address of PR",
+          RepresentativeType.PPR -> "Address of PPR"
+        ).foreach { case (representativeType, expectedLabel) =>
+          val userAnswers = emptyUserAnswers
+            .copy(
+              data = Json.obj(
+                "prDetails" -> Json.obj(
+                  "individual" -> Json.toJson(address)
+                )
+              )
+            )
+            .set(WhoRepresentsEstatePage, representativeType)
+            .success
+            .value
+
+          val result = PrIndividualAddressSummary.row(
+            srn,
+            userAnswers
+          )(using realMessages)
+
+          result.value.key.content.mustBe(Text(expectedLabel))
+        }
+      }
+    }
   }
 }

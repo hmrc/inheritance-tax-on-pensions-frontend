@@ -16,10 +16,10 @@
 
 package viewmodels.CheckAnswers
 
-import pages.PrTypePage
-import models.{CheckMode, PrType}
-import play.api.i18n.Messages
-import play.api.test.Helpers.stubMessages
+import pages.{PrTypePage, WhoRepresentsEstatePage}
+import models.{CheckMode, PrType, RepresentativeType}
+import play.api.i18n.{Messages, MessagesApi}
+import play.api.test.Helpers.{running, stubMessages}
 import org.scalatest.freespec.AnyFreeSpec
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import base.SpecBase
@@ -50,6 +50,47 @@ class PrTypeSummarySpec extends AnyFreeSpec with SpecBase {
       result.get.value.content mustBe Text(messages("prType.individual"))
       result.get.actions.get.items.head.href mustBe
         controllers.routes.PrTypeController.onPageLoad(srn, CheckMode).url
+    }
+    "must display PR in the label when PR is selected" in {
+
+      val application = applicationBuilder().build()
+
+      running(application) {
+        val userAnswers = emptyUserAnswers
+          .set(WhoRepresentsEstatePage, RepresentativeType.PR)
+          .success
+          .value
+          .set(PrTypePage, PrType.Individual)
+          .success
+          .value
+
+        val result = PrTypeSummary.row(srn, userAnswers)(using
+          application.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+        )
+
+        result.get.key.content.mustBe(Text("PR is an"))
+      }
+    }
+
+    "must display PPR in the label when PPR is selected" in {
+
+      val application = applicationBuilder().build()
+
+      running(application) {
+        val userAnswers = emptyUserAnswers
+          .set(WhoRepresentsEstatePage, RepresentativeType.PPR)
+          .success
+          .value
+          .set(PrTypePage, PrType.Individual)
+          .success
+          .value
+
+        val result = PrTypeSummary.row(srn, userAnswers)(using
+          application.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+        )
+
+        result.get.key.content.mustBe(Text("PPR is an"))
+      }
     }
   }
 }
