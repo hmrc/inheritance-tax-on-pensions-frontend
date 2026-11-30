@@ -36,12 +36,13 @@ class AddressLookupFrontendService @Inject() (
   countryService: CountryService
 ) {
 
-  def initJourney(srn: Srn, mode: Mode, name: String, journeyRole: JourneyRole)(implicit
+  def initJourney(srn: Srn, mode: Mode, name: String, journeyRole: JourneyRole, representativeShortName: String)(
+    implicit
     hc: HeaderCarrier,
     request: RequestHeader
   ): Future[String] =
     connector.initJourney(
-      journeyConfig(name, journeyRole, config.addressLookupContinueUrl(srn, mode, journeyRole))
+      journeyConfig(name, journeyRole, config.addressLookupContinueUrl(srn, mode, journeyRole), representativeShortName)
     )
 
   def initBeneficiaryJourney(srn: Srn, index: Int, mode: Mode, name: String, journeyRole: JourneyRole)(implicit
@@ -55,7 +56,12 @@ class AddressLookupFrontendService @Inject() (
   def getAddress(addressId: String)(implicit hc: HeaderCarrier): Future[AlfAddressData] =
     connector.getAddress(addressId)
 
-  private def journeyConfig(name: String, journeyRole: JourneyRole, continueUrl: String)(implicit
+  private def journeyConfig(
+    name: String,
+    journeyRole: JourneyRole,
+    continueUrl: String,
+    representativeShortName: String = ""
+  )(implicit
     request: RequestHeader
   ): AlfJourneyConfig =
     AlfJourneyConfig(
@@ -70,13 +76,13 @@ class AddressLookupFrontendService @Inject() (
           mandatoryFields = AlfMandatoryFields()
         )
       ),
-      labels = AlfLabelsConfig(labels(name, journeyRole))
+      labels = AlfLabelsConfig(labels(name, journeyRole, representativeShortName))
     )
 
   private def message(key: String, args: Any*): String =
     messagesApi.preferred(Seq.empty)(key, args*)
 
-  private def labels(name: String, journeyRole: JourneyRole): AlfLabels =
+  private def labels(name: String, journeyRole: JourneyRole, representativeShortName: String): AlfLabels =
     AlfLabels(
       appLevelLabels = AlfAppLabels(
         navTitle = message("service.name"),
@@ -95,7 +101,7 @@ class AddressLookupFrontendService @Inject() (
         editAddressLinkText = message("addressLookup.select.editAddressLinkText")
       ),
       lookupPageLabels = AlfLookupPageLabels(
-        title = message(s"addressLookup.lookup.${journeyRole.key}.title", name),
+        title = message(s"addressLookup.lookup.${journeyRole.key}.title", representativeShortName),
         heading = message(s"addressLookup.lookup.heading", name),
         filterLabel = message("addressLookup.lookup.filterLabel"),
         postcodeLabel = message("addressLookup.lookup.postcode"),
@@ -107,7 +113,7 @@ class AddressLookupFrontendService @Inject() (
         submitLabel = message("addressLookup.confirm.submitLabel")
       ),
       editPageLabels = AlfEditPageLabels(
-        title = message(s"addressLookup.edit.${journeyRole.key}.title", name),
+        title = message(s"addressLookup.edit.${journeyRole.key}.title", representativeShortName),
         heading = message("addressLookup.edit.heading", name),
         line1Label = message("addressLookup.edit.line1Label"),
         line2Label = message("addressLookup.edit.line2Label"),
@@ -119,7 +125,7 @@ class AddressLookupFrontendService @Inject() (
       ),
       international = AlfInternationalLabels(
         editPageLabels = AlfEditPageLabels(
-          title = message(s"addressLookup.international.edit.${journeyRole.key}.title", name),
+          title = message(s"addressLookup.international.edit.${journeyRole.key}.title", representativeShortName),
           heading = message("addressLookup.international.edit.heading", name),
           line1Label = message("addressLookup.international.edit.line1Label"),
           line2Label = message("addressLookup.international.edit.line2Label"),

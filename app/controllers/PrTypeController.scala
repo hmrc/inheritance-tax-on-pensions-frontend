@@ -17,6 +17,7 @@
 package controllers
 
 import services.UserAnswersService
+import utils.RepresentativeTypeHelper
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import pages._
 import controllers.actions._
@@ -58,7 +59,7 @@ class PrTypeController @Inject() (
           case Some(prType) => form.fill(prType)
         }
 
-        Ok(view(preparedForm, srn, mode))
+        Ok(view(preparedForm, srn, mode, RepresentativeTypeHelper.fullName(request.userAnswers)))
       }
 
   def onSubmit(srn: Srn, mode: Mode): Action[AnyContent] =
@@ -70,7 +71,10 @@ class PrTypeController @Inject() (
         form
           .bindFromRequest()
           .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, srn, mode))),
+            formWithErrors =>
+              Future.successful(
+                BadRequest(view(formWithErrors, srn, mode, RepresentativeTypeHelper.fullName(request.userAnswers)))
+              ),
             prType =>
               for {
                 updatedAnswers <- Future.fromTry(request.userAnswers.set(PrTypePage, prType))

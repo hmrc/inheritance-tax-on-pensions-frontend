@@ -44,8 +44,11 @@ class AddressLookupFrontendServiceSpec extends SpecBase {
 
   "initJourney" - {
 
-    journeyRoleTestCases.foreach { journeyRole =>
-      s"must build the ALF journey config and return the connector URL for ${journeyRole.name} journey" in {
+    for {
+      journeyRole <- journeyRoleTestCases
+      shortName <- Seq("PR", "PPR")
+    }
+      s"must build the ALF journey config and return the connector URL for ${journeyRole.name} journey with $shortName" in {
 
         val mockConnector = mock[AddressLookupFrontendConnector]
 
@@ -60,7 +63,7 @@ class AddressLookupFrontendServiceSpec extends SpecBase {
           when(mockConnector.initJourney(any[AlfJourneyConfig]())(using any()))
             .thenReturn(Future.successful("/lookup-address"))
 
-          val result = service.initJourney(srn, NormalMode, "Firstname Surname", journeyRole).futureValue
+          val result = service.initJourney(srn, NormalMode, "Firstname Surname", journeyRole, shortName).futureValue
 
           result mustBe "/lookup-address"
 
@@ -81,9 +84,21 @@ class AddressLookupFrontendServiceSpec extends SpecBase {
             messagesApi.preferred(Seq.empty)("addressLookup.phaseBannerHtml")
           journeyConfig.labels.en.lookupPageLabels.heading must include("Firstname Surname")
           journeyConfig.labels.en.international.editPageLabels.heading must include("Firstname Surname")
+
+          val expectedAddressSubject =
+            if (journeyRole == JourneyRole.PrIndividual) shortName
+            else "organisation"
+
+          journeyConfig.labels.en.lookupPageLabels.title mustBe
+            s"Look up the address of the $expectedAddressSubject"
+
+          journeyConfig.labels.en.editPageLabels.title mustBe
+            s"Enter the address of the $expectedAddressSubject"
+
+          journeyConfig.labels.en.international.editPageLabels.title mustBe
+            s"Enter the address of the $expectedAddressSubject"
         }
       }
-    }
   }
 
   "initBeneficiaryJourney" - {

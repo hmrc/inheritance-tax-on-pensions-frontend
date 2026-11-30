@@ -77,7 +77,8 @@ class AddressLookupStartControllerSpec extends SpecBase {
             eqTo(srn),
             eqTo(NormalMode),
             eqTo(testCase.name),
-            eqTo(journeyRole)
+            eqTo(journeyRole),
+            eqTo("PR")
           )(using
             any(),
             any()
@@ -101,7 +102,8 @@ class AddressLookupStartControllerSpec extends SpecBase {
             eqTo(srn),
             eqTo(NormalMode),
             eqTo(testCase.name),
-            eqTo(journeyRole)
+            eqTo(journeyRole),
+            eqTo("PR")
           )(using
             any(),
             any()
@@ -119,7 +121,8 @@ class AddressLookupStartControllerSpec extends SpecBase {
             eqTo(srn),
             eqTo(CheckMode),
             eqTo(testCase.name),
-            eqTo(journeyRole)
+            eqTo(journeyRole),
+            eqTo("PR")
           )(using
             any(),
             any()
@@ -143,7 +146,8 @@ class AddressLookupStartControllerSpec extends SpecBase {
             eqTo(srn),
             eqTo(CheckMode),
             eqTo(testCase.name),
-            eqTo(journeyRole)
+            eqTo(journeyRole),
+            eqTo("PR")
           )(using
             any(),
             any()
@@ -167,7 +171,10 @@ class AddressLookupStartControllerSpec extends SpecBase {
 
           status(result) mustEqual SEE_OTHER
           redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
-          verify(mockAddressLookupFrontendService, never).initJourney(any(), any(), any(), any())(using any(), any())
+          verify(mockAddressLookupFrontendService, never).initJourney(any(), any(), any(), any(), any())(using
+            any(),
+            any()
+          )
         }
       }
     }
