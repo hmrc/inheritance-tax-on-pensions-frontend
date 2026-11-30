@@ -54,6 +54,7 @@ object CheckYourAnswersHelper {
     )
     val prDetailsSummaryList = SummaryListViewModel(
       rows = Seq(
+        WhoRepresentsEstateSummary.row(srn, userAnswers),
         PrTypeSummary.row(srn, userAnswers),
         PrIndividualNameSummary.row(srn, userAnswers),
         PrOrganisationNameSummary.row(srn, userAnswers),
@@ -175,6 +176,10 @@ object CheckYourAnswersHelper {
       ContinuationPage(
         answers => answers.get(BirthDeathDatesPage).isEmpty,
         routes.BirthDeathDatesController.onPageLoad(srn, NormalMode)
+      ),
+      ContinuationPage(
+        answers => answers.get(WhoRepresentsEstatePage).isEmpty,
+        routes.WhoRepresentsEstateController.onPageLoad(srn, NormalMode)
       )
     )
 
