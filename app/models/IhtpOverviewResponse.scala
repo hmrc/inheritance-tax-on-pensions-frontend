@@ -20,13 +20,13 @@ import play.api.libs.json.{Json, OFormat}
 
 import java.time.{Instant, LocalDate}
 
-case class IhtpOverviewResponse(success: IhtpOverviewSuccess)
+case class IhtpOverviewResponse(ihtNoticeOverviewResponse: IhtpOverviewSuccess)
 
 object IhtpOverviewResponse {
   implicit val formats: OFormat[IhtpOverviewResponse] = Json.format[IhtpOverviewResponse]
 }
 
-case class IhtpOverviewSuccess(ihtpOverview: Seq[IhtpOverviewReport])
+case class IhtpOverviewSuccess(ihtNoticeDetails: Seq[IhtpOverviewReport])
 
 object IhtpOverviewSuccess {
   implicit val formats: OFormat[IhtpOverviewSuccess] = Json.format[IhtpOverviewSuccess]
@@ -36,6 +36,7 @@ case class IhtpOverviewReport(
   uuid: Option[String],
   fbNumber: Option[String],
   submissionDate: Option[Instant],
+  dateNoticeReceived: Option[LocalDate],
   paymentDueDate: Option[LocalDate],
   ihtVersion: String,
   inheritanceTaxReference: String,
