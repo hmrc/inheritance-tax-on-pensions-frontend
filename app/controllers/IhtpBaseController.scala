@@ -17,6 +17,7 @@
 package controllers
 
 import play.api.mvc.Result
+import models.SchemeId.Srn
 import play.api.Logging
 import models.UserAnswers
 import play.api.i18n.I18nSupport
@@ -30,6 +31,11 @@ abstract class IhtpBaseController extends FrontendBaseController with I18nSuppor
   def logAndJourneyRecovery(logMessage: String): Result = {
     logger.warn(logMessage)
     Redirect(controllers.routes.JourneyRecoveryController.onPageLoad())
+  }
+
+  def logAndSubmissionError(srn: Srn, logMessage: String): Result = {
+    logger.warn(logMessage)
+    Redirect(controllers.routes.SubmissionErrorController.onPageLoad(srn))
   }
 
   def calculateDueDateDefaultToNow(date: Option[LocalDate]): String =

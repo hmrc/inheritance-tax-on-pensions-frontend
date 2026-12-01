@@ -512,3 +512,10 @@ interestPayable.error.required = Enter the interest payable amount
 interestPayable.error.invalid = Enter the amount in pounds and pence
 interestPayable.checkYourAnswersLabel = Amount of interest payable
 interestPayable.change.hidden = the amount of interest payable
+
+submissionError.startAgain.title = Sorry, there is a problem during submission
+submissionError.startAgain.heading = Sorry, there was a problem during submission
+submissionError.startAgain.guidance = Try using the service again in a few minutes.
+submissionError.startAgain.answersSaved = Your answers might of been submitted or will have been saved and be available for 30 days.
+submissionError.startAgain.reportProblem.prefix = You can also
+submissionError.startAgain.reportProblem.link = report an ongoing problem with this service
