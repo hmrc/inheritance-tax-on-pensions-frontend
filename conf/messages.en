@@ -515,8 +515,8 @@ interestPayable.change.hidden = the amount of interest payable
 
 whoRepresentsEstate.title = Who is representing the estate of the deceased
 whoRepresentsEstate.heading = Who is representing the estate of {0}?
-whoRepresentsEstate.02 = a personal representative (PR)
-whoRepresentsEstate.01 = a prospective personal representative (PPR)
+whoRepresentsEstate.02 = A personal representative (PR)
+whoRepresentsEstate.01 = A prospective personal representative (PPR)
 whoRepresentsEstate.error.required = Select the representative type
 whoRepresentsEstate.deceased = the deceased
 whoRepresentsEstate.checkYourAnswersLabel = Type of representative
