@@ -105,7 +105,7 @@ unauthorised.linkMessage = contact HMRC for pension scheme help
 
 whatYouWillNeed.title = What you will need
 whatYouWillNeed.heading = What you will need
-whatYouWillNeed.text.guidance = You must use the information supplied by the personal representative (PR) or beneficiary on the payment notice. This includes:
+whatYouWillNeed.text.guidance = You must use the information in the payment notice supplied by a personal representative (PR), a prospective personal representative (PPR) or beneficiary. This includes:
 whatYouWillNeed.text.guidance.usecase1 = the Inheritance Tax reference number
 whatYouWillNeed.text.guidance.usecase2 = the name, birth and death dates of the deceased
 whatYouWillNeed.text.guidance.usecase3 = the name and address of the PR or PPR
@@ -526,5 +526,3 @@ whoRepresentsEstate.change.hidden = type of representative
 
 representativeType.shortName.02 = PR
 representativeType.shortName.01 = PPR
-representativeType.fullName.02 = personal representative (PR)
-representativeType.fullName.01 = prospective personal representative (PPR)
