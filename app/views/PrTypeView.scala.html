@@ -27,6 +27,7 @@
 )
 
 @(form: Form[?], srn: Srn, mode: Mode, representativeFullName: String)(implicit request: Request[?], messages: Messages)
+
 @layout(pageTitle = title(form, messages("prType.title", representativeFullName))) {
 
     @formHelper(action = routes.PrTypeController.onSubmit(srn, mode), Symbol("autoComplete") -> "off") {

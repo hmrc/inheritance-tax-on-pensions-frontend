@@ -44,8 +44,8 @@ class PrTypeControllerSpec extends SpecBase {
   "PrTypeController Controller" - {
 
     Seq(
-      RepresentativeType.PR -> "personal representative (PR)",
-      RepresentativeType.PPR -> "prospective personal representative (PPR)"
+      RepresentativeType.PR -> "PR",
+      RepresentativeType.PPR -> "PPR"
     ).foreach { case (representativeType, fullName) =>
       s"must return OK and the correct view for a GET for $fullName" in {
 
@@ -102,7 +102,7 @@ class PrTypeControllerSpec extends SpecBase {
           form.fill(PrType.Individual),
           srn,
           NormalMode,
-          "personal representative (PR)"
+          "PR"
         )(using
           request,
           messages(application)
@@ -461,15 +461,14 @@ class PrTypeControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, "prospective personal representative (PPR)")(
-          using
+        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, "PPR")(using
           request,
           messages(application)
         ).toString
         val document = Jsoup.parse(contentAsString(result))
 
         val expectedHeading =
-          "Is the prospective personal representative (PPR) an individual or a member of an organisation?"
+          "Is the PPR an individual or a member of an organisation?"
 
         document.select("h1").text() mustBe expectedHeading
         document.title() must include(expectedHeading)
