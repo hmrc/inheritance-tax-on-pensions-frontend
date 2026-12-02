@@ -98,6 +98,7 @@ class PaidReportsControllerSpec extends SpecBase {
               .onPageLoad(srn)
               .url
             document.text() must include("Showing 1 - 1 of 1 reports")
+            (document.title() must not).include("(page")
           }
         }
       }

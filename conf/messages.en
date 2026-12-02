@@ -13,6 +13,7 @@ site.startAgain = Start again
 site.signIn = Sign in
 site.govuk = GOV.UK
 site.stop = .
+site.title.postfix = (page {0} of {1})
 
 date.day = Day
 date.month = Month

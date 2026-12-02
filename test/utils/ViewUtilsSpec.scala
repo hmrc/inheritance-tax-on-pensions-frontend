@@ -16,16 +16,14 @@
 
 package utils
 
-import org.scalatest.matchers.must.Matchers
 import forms.mappings.Mappings
-import org.scalatest.OptionValues
+import base.SpecBase
 import views.ViewUtils
-import play.api.i18n.Messages
 import play.api.data.Form
-import play.api.test.Helpers.stubMessages
-import org.scalatest.freespec.AnyFreeSpec
+import play.api.i18n.Messages
+import viewmodels.SubmissionListPagination
 
-class ViewUtilsSpec extends AnyFreeSpec with OptionValues with Matchers with Mappings {
+class ViewUtilsSpec extends SpecBase with Mappings {
   val validTestForm: Form[String] =
     Form(
       "value" -> text()
@@ -36,7 +34,8 @@ class ViewUtilsSpec extends AnyFreeSpec with OptionValues with Matchers with Map
       "value" -> text()
     ).bind(Map("value" -> ""))
 
-  implicit val messages: Messages = stubMessages()
+  private val app = applicationBuilder().build()
+  implicit val messages: Messages = messages(app)
 
   ".title" - {
 
@@ -46,7 +45,36 @@ class ViewUtilsSpec extends AnyFreeSpec with OptionValues with Matchers with Map
     }
     "form with error should be prefixed and space delimited" in {
       val result = ViewUtils.title(validErrorForm, "testTitle", None)(using messages)
-      result mustEqual "error.title.prefix testTitle - service.name - site.govuk"
+      result mustEqual "Error: testTitle - Report Inheritance Tax on a pension - GOV.UK"
+    }
+  }
+
+  ".paginatedTitle" - {
+
+    "must append the page postfix when there is more than one page" in {
+      ViewUtils
+        .paginatedTitle(SubmissionListPagination(2, 15, 40), validTestForm, "testTitle", None)(using messages) mustEqual
+        "testTitle (page 2 of 3) - Report Inheritance Tax on a pension - GOV.UK"
+    }
+
+    "must not append a postfix on the first page of multiple pages" in {
+      ViewUtils
+        .paginatedTitle(SubmissionListPagination(1, 15, 40), validTestForm, "testTitle", None)(using messages) mustEqual
+        "testTitle - Report Inheritance Tax on a pension - GOV.UK"
+    }
+
+    "must not append a postfix for a single page" in {
+      ViewUtils
+        .paginatedTitle(SubmissionListPagination(1, 15, 15), validTestForm, "testTitle", None)(using messages) mustEqual
+        "testTitle - Report Inheritance Tax on a pension - GOV.UK"
+    }
+
+    "must keep the error prefix" in {
+      ViewUtils
+        .paginatedTitle(SubmissionListPagination(2, 15, 40), validErrorForm, "testTitle", None)(using
+          messages
+        ) mustEqual
+        "Error: testTitle (page 2 of 3) - Report Inheritance Tax on a pension - GOV.UK"
     }
   }
 }

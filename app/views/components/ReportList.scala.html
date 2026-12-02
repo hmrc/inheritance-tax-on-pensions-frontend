@@ -67,6 +67,8 @@
 }
 
 @if(reports.nonEmpty) {
+    @paragraph(messages("submissionList.showing", pagination.firstItem, pagination.lastItem, pagination.totalReports))
+
     <div class="ihtp-scrollable-pane" role="region" aria-labelledby="@tableCaptionId">
         <table class="govuk-table">
             <caption class="govuk-table__caption govuk-table__caption--m" id="@tableCaptionId">@messages(if(paid) "paidReports.caption" else "submissionList.activeReports.caption")</caption>
@@ -90,8 +92,6 @@
             </tbody>
         </table>
     </div>
-
-    @paragraph(messages("submissionList.showing", pagination.firstItem, pagination.lastItem, pagination.totalReports))
 
     @if(pagination.totalPages > 1) {
         @govukPagination(submissionListUtil.buildPagination(srn, paid, pagination))

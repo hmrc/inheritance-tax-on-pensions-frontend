@@ -247,6 +247,9 @@ class SubmissionListControllerSpec extends SpecBase {
 
         status(result) mustEqual OK
 
+        val document = org.jsoup.Jsoup.parse(contentAsString(result))
+        document.title() mustBe "Report Inheritance Tax on a pension (page 2 of 2) - Report Inheritance Tax on a pension - GOV.UK"
+
         contentAsString(result) mustEqual view(
           form,
           srn,
