@@ -68,12 +68,12 @@ class SubmissionListUtil @Inject() (appConfig: FrontendAppConfig) {
     page: Option[String]
   ): Either[UpstreamErrorResponse, (Seq[IhtpOverviewReport], SubmissionListPagination)] = {
     val reports = response match {
-      case Right(value) => Right(value.success.ihtpOverview)
+      case Right(value) => Right(value.ihtNoticeOverviewResponse.ihtNoticeDetails)
       case Left(error) => Left(error)
     }
     reports.map { allReports =>
       val filtered = allReports.filter { report =>
-        val isPaid = report.ihtStatus == "Paid"
+        val isPaid = report.ihtStatus == "Allocated"
         if (paid) isPaid else !isPaid
       }
       val pageSize = appConfig.submissionListPageSize
