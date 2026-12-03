@@ -93,7 +93,7 @@ class PspDeclarationController @Inject() (
                   )
                   .addingToSession(NEED_TO_PAY -> calculateNeedToPay(request.userAnswers))
               case Left(_) =>
-                logAndJourneyRecovery("unable to submit the IHTP report")
+                logAndSubmissionError(srn, "unable to submit the IHTP report")
             }
         )
     }
