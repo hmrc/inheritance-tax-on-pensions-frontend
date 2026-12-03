@@ -91,7 +91,7 @@
         </table>
     </div>
 
-    @paragraph(messages("submissionList.showing", pagination.firstItem, pagination.lastItem, pagination.totalReports))
+@paragraph(messages("submissionList.showing", pagination.firstItem, pagination.lastItem, pagination.totalReports))
 
     @if(pagination.totalPages > 1) {
         @govukPagination(submissionListUtil.buildPagination(srn, paid, pagination))
