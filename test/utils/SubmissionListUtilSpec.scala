@@ -29,18 +29,23 @@ import viewmodels.SubmissionListPagination
 import java.time.{Instant, LocalDate}
 
 class SubmissionListUtilSpec extends SpecBase with org.scalatest.EitherValues {
+
+  private val dateNoticeReceived = LocalDate.of(2026, 2, 2)
+  private val paymentDueDate = dateNoticeReceived.plusDays(35)
+
   private val overviewReport = IhtpOverviewReport(
     uuid = None,
     fbNumber = Some(testFormBundleNumber),
     submissionDate = Some(Instant.parse("2026-04-10T16:12:49Z")),
-    paymentDueDate = Some(LocalDate.of(2026, 2, 2)),
+    dateNoticeReceived = Some(dateNoticeReceived),
+    paymentDueDate = Some(paymentDueDate),
     ihtVersion = "001",
     inheritanceTaxReference = inheritanceTaxReference,
     ihtPaymentReference = Some(paymentReference),
     firstForename = Some("Firstname"),
     surname = Some("Surname"),
     nino = None,
-    ihtStatus = "Not reconciled",
+    ihtStatus = "Submitted",
     allocatedDate = None
   )
 
@@ -48,7 +53,7 @@ class SubmissionListUtilSpec extends SpecBase with org.scalatest.EitherValues {
   when(config.submissionListPageSize).thenReturn(2)
   private val util = new SubmissionListUtil(config)
   private val active = overviewReport
-  private val paid = overviewReport.copy(ihtStatus = "Paid")
+  private val paid = overviewReport.copy(ihtStatus = "Allocated")
   private def response(reports: Seq[IhtpOverviewReport]) = Right(IhtpOverviewResponse(IhtpOverviewSuccess(reports)))
 
   "buildPagination" - {

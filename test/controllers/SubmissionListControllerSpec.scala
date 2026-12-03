@@ -40,18 +40,22 @@ class SubmissionListControllerSpec extends SpecBase {
   lazy val onChangeUrl: String = routes.SubmissionListController.onChange(srn, "ihtPaymentReference", "ihtVersion").url
   lazy val onSubmitSearch: String = routes.SubmissionListController.onSubmitSearch(srn).url
 
+  private val testDateNoticeReceived = LocalDate.of(2026, 2, 2)
+  private val testPaymentDueDate = testDateNoticeReceived.plusDays(35)
+
   private val overviewReport = IhtpOverviewReport(
     uuid = None,
     fbNumber = Some(testFormBundleNumber),
     submissionDate = Some(Instant.parse("2026-04-10T16:12:49Z")),
-    paymentDueDate = Some(LocalDate.of(2026, 2, 2)),
+    dateNoticeReceived = Some(testDateNoticeReceived),
+    paymentDueDate = Some(testPaymentDueDate),
     ihtVersion = "001",
     inheritanceTaxReference = inheritanceTaxReference,
     ihtPaymentReference = Some(paymentReference),
     firstForename = Some("Firstname"),
     surname = Some("Surname"),
     nino = None,
-    ihtStatus = "Not reconciled",
+    ihtStatus = "Submitted",
     allocatedDate = None
   )
 
@@ -72,7 +76,7 @@ class SubmissionListControllerSpec extends SpecBase {
     Seq(false, true).foreach { onlyPaid =>
       s"must exclude paid reports and link to the paid list (onlyPaid=$onlyPaid)" in {
         val service = mock[SubmissionListService]
-        val paid = overviewReport.copy(ihtStatus = "Paid", firstForename = Some("PaidPerson"))
+        val paid = overviewReport.copy(ihtStatus = "Allocated", firstForename = Some("PaidPerson"))
         val reports = if (onlyPaid) Seq(paid) else Seq(paid, overviewReport)
         when(service.getSubmissionList(any(), any(), any())(using any(), any()))
           .thenReturn(Future.successful(Right(IhtpOverviewResponse(IhtpOverviewSuccess(reports)))))
