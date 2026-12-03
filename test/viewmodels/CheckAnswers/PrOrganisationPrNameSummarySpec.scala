@@ -16,11 +16,11 @@
 
 package viewmodels.CheckAnswers
 
-import play.api.test.Helpers.stubMessages
-import pages.IndividualNamePage
+import play.api.test.Helpers.{running, stubMessages}
+import pages.{IndividualNamePage, WhoRepresentsEstatePage}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
-import models.{CheckMode, IndividualName, JourneyRole}
-import play.api.i18n.Messages
+import models._
+import play.api.i18n.{Messages, MessagesApi}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import base.SpecBase
 
@@ -58,6 +58,43 @@ class PrOrganisationPrNameSummarySpec extends org.scalatest.freespec.AnyFreeSpec
       result.get.value.content mustBe HtmlContent("Ms Firstnametwo Middlenametwo Surname")
       result.get.actions.get.items.head.href mustBe
         controllers.routes.IndividualNameController.onPageLoad(srn, CheckMode, JourneyRole.PrOrganisation).url
+    }
+
+    "must display the correct organisation representative label for PR and PPR" in {
+
+      val application = applicationBuilder().build()
+
+      running(application) {
+        val realMessages =
+          application.injector.instanceOf[MessagesApi].preferred(Seq.empty)
+
+        Seq(
+          RepresentativeType.PR -> "Full name of PR at the organisation",
+          RepresentativeType.PPR -> "Full name of PPR at the organisation"
+        ).foreach { case (representativeType, expectedLabel) =>
+          val userAnswers = emptyUserAnswers
+            .set(WhoRepresentsEstatePage, representativeType)
+            .success
+            .value
+            .set(
+              IndividualNamePage(JourneyRole.PrOrganisation),
+              IndividualName(
+                title = Some("Ms"),
+                firstForename = "Firstnametwo",
+                secondForename = Some("Middlenametwo"),
+                surname = "Surname"
+              )
+            )
+            .success
+            .value
+
+          val result = PrOrganisationPrNameSummary.row(srn, userAnswers)(using
+            realMessages
+          )
+
+          result.get.key.content.mustBe(Text(expectedLabel))
+        }
+      }
     }
   }
 }

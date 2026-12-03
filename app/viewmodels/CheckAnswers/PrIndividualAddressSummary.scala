@@ -16,6 +16,7 @@
 
 package viewmodels.CheckAnswers
 
+import utils.RepresentativeTypeHelper
 import viewmodels.implicits._
 import play.twirl.api.HtmlFormat
 import pages.PrIndividualAddressPage
@@ -43,7 +44,7 @@ object PrIndividualAddressSummary {
       ).flatten.map(line => HtmlFormat.escape(line).toString).mkString("<br>")
 
       SummaryListRowViewModel(
-        key = "prIndividualAddress.checkYourAnswersLabel",
+        key = messages("prIndividualAddress.checkYourAnswersLabel", RepresentativeTypeHelper.shortName(answers)),
         value = ValueViewModel(HtmlContent(HtmlFormat.raw(address))),
         actions = Seq(
           ActionItemViewModel(

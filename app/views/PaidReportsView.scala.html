@@ -24,7 +24,7 @@
 
 @(form: Form[?], srn: Srn, schemeName: String, reports: Seq[IhtpOverviewReport], pagination: SubmissionListPagination)(implicit request: Request[?], messages: Messages)
 
-@layout(pageTitle = title(form, messages("paidReports.title")), showBackLink = true, fullWidth = true) {
+@layout(pageTitle = paginatedTitle(pagination, form, "paidReports.title"), showBackLink = true, fullWidth = true) {
     @caption("scheme-name-caption", schemeName, classes = Css.captionLCssClass)
     @pageHeading(messages("paidReports.title"), classes = Css.headingLCssClass)
 

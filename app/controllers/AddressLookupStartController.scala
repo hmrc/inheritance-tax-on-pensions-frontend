@@ -17,6 +17,7 @@
 package controllers
 
 import services.AddressLookupFrontendService
+import utils.RepresentativeTypeHelper
 import pages.{IndividualNamePage, OrganisationNamePage}
 import models.SchemeId.Srn
 import controllers.actions._
@@ -53,7 +54,8 @@ class AddressLookupStartController @Inject() (
                     srn,
                     mode,
                     organisationName,
-                    journeyRole
+                    journeyRole,
+                    RepresentativeTypeHelper.shortName(request.userAnswers)
                   )
                   .map(addressLookupUrl => Redirect(Call(GET, addressLookupUrl)))
               case None =>
@@ -70,7 +72,8 @@ class AddressLookupStartController @Inject() (
                     srn,
                     mode,
                     s"${prIndividualName.firstForename} ${prIndividualName.surname}",
-                    journeyRole
+                    journeyRole,
+                    RepresentativeTypeHelper.shortName(request.userAnswers)
                   )
                   .map(addressLookupUrl => Redirect(Call(GET, addressLookupUrl)))
               case None =>

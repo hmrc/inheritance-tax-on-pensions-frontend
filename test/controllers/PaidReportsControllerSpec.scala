@@ -31,23 +31,27 @@ import scala.concurrent.Future
 
 import java.time.{Instant, LocalDate}
 
+private val testDateNoticeReceived = LocalDate.of(2026, 2, 2)
+private val testPaymentDueDate = testDateNoticeReceived.plusDays(35)
+
 class PaidReportsControllerSpec extends SpecBase {
   private val overviewReport = IhtpOverviewReport(
     uuid = None,
     fbNumber = Some(testFormBundleNumber),
     submissionDate = Some(Instant.parse("2026-04-10T16:12:49Z")),
-    paymentDueDate = Some(LocalDate.of(2026, 2, 2)),
+    dateNoticeReceived = Some(testDateNoticeReceived),
+    paymentDueDate = Some(testPaymentDueDate),
     ihtVersion = "001",
     inheritanceTaxReference = inheritanceTaxReference,
     ihtPaymentReference = Some(paymentReference),
     firstForename = Some("Firstname"),
     surname = Some("Surname"),
     nino = None,
-    ihtStatus = "Not reconciled",
+    ihtStatus = "Submitted",
     allocatedDate = None
   )
 
-  private val paidReport = overviewReport.copy(ihtStatus = "Paid", uuid = Some(testUuid))
+  private val paidReport = overviewReport.copy(ihtStatus = "Allocated", uuid = Some(testUuid))
 
   lazy val onSubmitSearch: String = routes.PaidReportsController.onSubmitSearch(srn).url
 
@@ -98,6 +102,7 @@ class PaidReportsControllerSpec extends SpecBase {
               .onPageLoad(srn)
               .url
             document.text() must include("Showing 1 - 1 of 1 reports")
+            (document.title() must not).include("(page")
           }
         }
       }

@@ -18,6 +18,7 @@ package controllers
 
 import play.api.test.FakeRequest
 import connectors.InheritanceTaxOnPensionsConnector
+import org.jsoup.Jsoup
 import pages._
 import play.api.inject.bind
 import views.html.PrTypeView
@@ -42,19 +43,44 @@ class PrTypeControllerSpec extends SpecBase {
 
   "PrTypeController Controller" - {
 
-    "must return OK and the correct view for a GET" in {
+    Seq(
+      RepresentativeType.PR -> "PR",
+      RepresentativeType.PPR -> "PPR"
+    ).foreach { case (representativeType, fullName) =>
+      s"must return OK and the correct view for a GET for $fullName" in {
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers), usesSession = true).build()
+        val userAnswers = emptyUserAnswers
+          .set(WhoRepresentsEstatePage, representativeType)
+          .success
+          .value
 
-      running(application) {
-        val request = FakeRequest(GET, prTypeRoute)
+        val application =
+          applicationBuilder(userAnswers = Some(userAnswers), usesSession = true).build()
 
-        val result = route(application, request).value
+        running(application) {
+          val request = FakeRequest(GET, prTypeRoute)
 
-        val view = application.injector.instanceOf[PrTypeView]
+          val result = route(application, request).value
 
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, srn, NormalMode)(using request, messages(application)).toString
+          val view = application.injector.instanceOf[PrTypeView]
+
+          status(result) mustEqual OK
+
+          contentAsString(result) mustEqual view(
+            form,
+            srn,
+            NormalMode,
+            fullName
+          )(using request, messages(application)).toString
+
+          val document = Jsoup.parse(contentAsString(result))
+
+          val expectedHeading =
+            s"Is the $fullName an individual or a member of an organisation?"
+
+          document.select("h1").text() mustBe expectedHeading
+          document.title() must include(expectedHeading)
+        }
       }
     }
 
@@ -72,7 +98,12 @@ class PrTypeControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(PrType.Individual), srn, NormalMode)(using
+        contentAsString(result) mustEqual view(
+          form.fill(PrType.Individual),
+          srn,
+          NormalMode,
+          "PR"
+        )(using
           request,
           messages(application)
         ).toString
@@ -409,8 +440,15 @@ class PrTypeControllerSpec extends SpecBase {
 
     "must return a Bad Request and errors when invalid data is submitted" in {
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers), usesSession = true).build()
+      val userAnswers = emptyUserAnswers
+        .set(WhoRepresentsEstatePage, RepresentativeType.PPR)
+        .success
+        .value
 
+      val application = applicationBuilder(
+        userAnswers = Some(userAnswers),
+        usesSession = true
+      ).build()
       running(application) {
         val request =
           FakeRequest(POST, prTypeRoute)
@@ -423,10 +461,17 @@ class PrTypeControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, srn, NormalMode)(using
+        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, "PPR")(using
           request,
           messages(application)
         ).toString
+        val document = Jsoup.parse(contentAsString(result))
+
+        val expectedHeading =
+          "Is the PPR an individual or a member of an organisation?"
+
+        document.select("h1").text() mustBe expectedHeading
+        document.title() must include(expectedHeading)
       }
     }
 

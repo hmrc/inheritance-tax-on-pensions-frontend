@@ -16,6 +16,7 @@
 
 package viewmodels.CheckAnswers
 
+import utils.RepresentativeTypeHelper
 import viewmodels.implicits._
 import pages.PrIndividualAddressPage
 import controllers.routes
@@ -33,7 +34,7 @@ object PrIndividualCountrySummary {
   )(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(PrIndividualAddressPage).map { address =>
       SummaryListRowViewModel(
-        key = "prIndividualCountry.checkYourAnswersLabel",
+        key = messages("prIndividualCountry.checkYourAnswersLabel", RepresentativeTypeHelper.shortName(answers)),
         value = ValueViewModel(countryNameForCode(address.country)),
         actions = Seq(
           ActionItemViewModel(

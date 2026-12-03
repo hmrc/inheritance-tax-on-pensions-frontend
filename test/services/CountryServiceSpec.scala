@@ -16,8 +16,11 @@
 
 package services
 
+import org.mockito.Mockito.when
 import base.SpecBase
 import play.api.Environment
+
+import java.io.ByteArrayInputStream
 
 class CountryServiceSpec extends SpecBase {
 
@@ -39,6 +42,27 @@ class CountryServiceSpec extends SpecBase {
 
       service.findByCode("XX") mustBe None
       service.nameForCode("XX") mustBe "XX"
+    }
+
+    "must throw a RuntimeException when the countries resource cannot be loaded" in {
+      val environment = mock[Environment]
+      when(environment.resourceAsStream("countries.json")).thenReturn(None)
+
+      val failingService = new CountryService(environment)
+
+      val exception = the[RuntimeException] thrownBy failingService.findByCode("GB")
+      exception.getMessage mustBe "Couldn't load country data"
+    }
+
+    "must throw a RuntimeException when the countries JSON fails validation" in {
+      val environment = mock[Environment]
+      when(environment.resourceAsStream("countries.json"))
+        .thenReturn(Some(new ByteArrayInputStream("[{\"code\":\"X\"}]".getBytes)))
+
+      val failingService = new CountryService(environment)
+
+      val exception = the[RuntimeException] thrownBy failingService.findByCode("GB")
+      exception.getMessage must startWith("Failed to parse countries JSON")
     }
   }
 }

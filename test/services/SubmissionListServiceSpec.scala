@@ -81,6 +81,121 @@ class SubmissionListServiceSpec extends SpecBase {
         _ mustBe Left(errorResponse)
       }
     }
+
+    "must pass ihtPaymentReference when the search field value matches a payment reference" in new Setup {
+      val paymentReference = "A123456/78B123456"
+      val response = IhtpOverviewResponse(IhtpOverviewSuccess(Seq.empty))
+
+      when(
+        mockConnector.getSubmissionList(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())(using
+          any()
+        )
+      )
+        .thenReturn(Future.successful(Right(response)))
+
+      whenReady(testService.getSubmissionList(dateFrom, dateTo, Some(paymentReference))) {
+        _ mustBe Right(response)
+      }
+
+      verify(mockConnector).getSubmissionList(
+        eqTo(allowedAccessRequest.schemeDetails.pstr),
+        eqTo(dateFrom),
+        eqTo(dateTo),
+        any(),
+        any(),
+        any(),
+        any(),
+        eqTo(Some(paymentReference)),
+        eqTo(None),
+        eqTo(None)
+      )(using any())
+    }
+
+    "must pass ihtReference when the search field value matches an iht reference" in new Setup {
+      val ihtReference = "A123456/78B"
+      val response = IhtpOverviewResponse(IhtpOverviewSuccess(Seq.empty))
+
+      when(
+        mockConnector.getSubmissionList(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())(using
+          any()
+        )
+      )
+        .thenReturn(Future.successful(Right(response)))
+
+      whenReady(testService.getSubmissionList(dateFrom, dateTo, Some(ihtReference))) {
+        _ mustBe Right(response)
+      }
+
+      verify(mockConnector).getSubmissionList(
+        eqTo(allowedAccessRequest.schemeDetails.pstr),
+        eqTo(dateFrom),
+        eqTo(dateTo),
+        any(),
+        any(),
+        any(),
+        any(),
+        eqTo(None),
+        eqTo(Some(ihtReference)),
+        eqTo(None)
+      )(using any())
+    }
+
+    "must pass nino when the search field value matches a nino" in new Setup {
+      val response = IhtpOverviewResponse(IhtpOverviewSuccess(Seq.empty))
+
+      when(
+        mockConnector.getSubmissionList(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())(using
+          any()
+        )
+      )
+        .thenReturn(Future.successful(Right(response)))
+
+      whenReady(testService.getSubmissionList(dateFrom, dateTo, Some(testNino))) {
+        _ mustBe Right(response)
+      }
+
+      verify(mockConnector).getSubmissionList(
+        eqTo(allowedAccessRequest.schemeDetails.pstr),
+        eqTo(dateFrom),
+        eqTo(dateTo),
+        any(),
+        any(),
+        any(),
+        any(),
+        eqTo(None),
+        eqTo(None),
+        eqTo(Some(testNino))
+      )(using any())
+    }
+
+    "must not pass a filter when the search field value matches no format" in new Setup {
+      val searchValue = "not a reference"
+      val response = IhtpOverviewResponse(IhtpOverviewSuccess(Seq.empty))
+
+      when(
+        mockConnector.getSubmissionList(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())(using
+          any()
+        )
+      )
+        .thenReturn(Future.successful(Right(response)))
+
+      whenReady(testService.getSubmissionList(dateFrom, dateTo, Some(searchValue))) {
+        _ mustBe Right(response)
+      }
+
+      verify(mockConnector).getSubmissionList(
+        eqTo(allowedAccessRequest.schemeDetails.pstr),
+        eqTo(dateFrom),
+        eqTo(dateTo),
+        any(),
+        any(),
+        any(),
+        any(),
+        eqTo(None),
+        eqTo(None),
+        eqTo(None)
+      )(using any())
+    }
   }
 
   class Setup {

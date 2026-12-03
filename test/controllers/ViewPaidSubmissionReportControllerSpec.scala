@@ -19,9 +19,11 @@ package controllers
 import play.api.test.FakeRequest
 import connectors.InheritanceTaxOnPensionsConnector
 import org.jsoup.Jsoup
+import pages.WhoRepresentsEstatePage
 import play.api.inject.bind
 import base.SpecBase
 import uk.gov.hmrc.http.{HttpResponse, UpstreamErrorResponse}
+import models.RepresentativeType
 import org.mockito.ArgumentMatchers.any
 import play.api.test.Helpers._
 import org.mockito.Mockito.when
@@ -51,25 +53,43 @@ class ViewPaidSubmissionReportControllerSpec extends SpecBase {
         }
       }
 
-      s"must display the report answers in the CYA layout for isPsa=$isPsa" in {
-        val application =
-          applicationBuilder(userAnswers = Some(prIndividualUserAnswers), isPsa = isPsa, usesSession = true).build()
-        running(application) {
-          val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
-          status(result) mustBe OK
-          val document = Jsoup.parse(contentAsString(result))
+      Seq(
+        RepresentativeType.PR -> "PR",
+        RepresentativeType.PPR -> "PPR"
+      ).foreach { case (representativeType, shortName) =>
+        s"must display the report answers in the CYA layout for $shortName and isPsa=$isPsa" in {
 
-          val summaryLists = document.select(".govuk-summary-list")
-          summaryLists.size() mustBe 3
+          val userAnswers = prIndividualUserAnswers
+            .set(WhoRepresentsEstatePage, representativeType)
+            .get
 
-          val keys = summaryLists.select(".govuk-summary-list__key").eachText()
-          keys must contain("Inheritance Tax reference number")
-          keys must contain("Full name of deceased")
-          keys must contain("Full name of PR")
+          val application =
+            applicationBuilder(
+              userAnswers = Some(userAnswers),
+              isPsa = isPsa,
+              usesSession = true
+            ).build()
 
-          val values = summaryLists.select(".govuk-summary-list__value").eachText()
-          values must contain(inheritanceTaxReference)
-          values must contain("dec name")
+          running(application) {
+            val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
+            status(result) mustBe OK
+
+            val document = Jsoup.parse(contentAsString(result))
+
+            document.select("h2").eachText() must contain(s"$shortName details")
+
+            val summaryLists = document.select(".govuk-summary-list")
+            summaryLists.size() mustBe 3
+
+            val keys = summaryLists.select(".govuk-summary-list__key").eachText()
+            keys must contain("Inheritance Tax reference number")
+            keys must contain("Full name of deceased")
+            keys must contain(s"Full name of $shortName")
+
+            val values = summaryLists.select(".govuk-summary-list__value").eachText()
+            values must contain(inheritanceTaxReference)
+            values must contain("dec name")
+          }
         }
       }
 

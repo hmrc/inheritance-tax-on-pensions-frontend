@@ -26,9 +26,9 @@
     govukButton: GovukButton
 )
 
-@(form: Form[?], srn: Srn, mode: Mode)(implicit request: Request[?], messages: Messages)
+@(form: Form[?], srn: Srn, mode: Mode, representativeFullName: String)(implicit request: Request[?], messages: Messages)
 
-@layout(pageTitle = title(form, messages("prType.title"))) {
+@layout(pageTitle = title(form, messages("prType.title", representativeFullName))) {
 
     @formHelper(action = routes.PrTypeController.onSubmit(srn, mode), Symbol("autoComplete") -> "off") {
 
@@ -39,7 +39,7 @@
         @govukRadios(
             RadiosViewModel(
                 field  = form("value"),
-                legend = LegendViewModel(messages("prType.heading"))
+                legend = LegendViewModel(messages("prType.heading", representativeFullName))
                     .asPageHeading(LegendSize.Large),
                 items  = PrType.options
             )

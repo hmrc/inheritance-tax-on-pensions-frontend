@@ -39,11 +39,12 @@ object IndividualNamePageViewModel {
   def apply(
     form: Form[?],
     journeyRole: JourneyRole,
-    organisationName: Option[String] = None
+    organisationName: Option[String] = None,
+    representativeShortName: String
   )(implicit messages: Messages): IndividualNamePageViewModel =
     IndividualNamePageViewModel(
-      title = pageMessage(s"${journeyRole.key}.title", journeyRole, organisationName),
-      heading = pageMessage(s"${journeyRole.key}.heading", journeyRole, organisationName),
+      title = pageMessage(s"${journeyRole.key}.title", journeyRole, organisationName, representativeShortName),
+      heading = pageMessage(s"${journeyRole.key}.heading", journeyRole, organisationName, representativeShortName),
       hint = Option.when(messages.isDefinedAt(s"${journeyRole.key}.hint")) {
         Text(messages(s"${journeyRole.key}.hint"))
       },
@@ -78,10 +79,11 @@ object IndividualNamePageViewModel {
   private def pageMessage(
     messageKey: String,
     journeyRole: JourneyRole,
-    organisationName: Option[String]
+    organisationName: Option[String],
+    representativeShortName: String
   )(implicit messages: Messages): String =
     journeyRole match {
-      case JourneyRole.PrOrganisation => messages(messageKey, organisationName.getOrElse(""))
+      case JourneyRole.PrOrganisation => messages(messageKey, representativeShortName, organisationName.getOrElse(""))
       case _ => messages(messageKey)
     }
 }

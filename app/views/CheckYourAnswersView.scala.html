@@ -29,7 +29,7 @@
     govukButton: GovukButton
 )
 
-@(srn: Srn, deceasedDetailsSummaryList: SummaryList, prDetailsSummaryList: SummaryList, paymentNoticeDetailsSummaryList: SummaryList, beneficiaryList: List[SummaryList], continueRoute: Option[Call], submitBlocked: Boolean, schemeName: Option[String])(implicit request: Request[?], messages: Messages)
+@(srn: Srn, deceasedDetailsSummaryList: SummaryList, prDetailsSummaryList: SummaryList, paymentNoticeDetailsSummaryList: SummaryList, beneficiaryList: List[SummaryList], continueRoute: Option[Call], submitBlocked: Boolean, schemeName: Option[String], representativeShortName: String)(implicit request: Request[?], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages( if (continueRoute.isDefined) "continueAddingDetails.title" else "checkYourAnswers.title"))) {
 
@@ -49,7 +49,7 @@
         }
 
         @if(prDetailsSummaryList.rows.nonEmpty) {
-            @subHeading(text = messages("checkYourAnswers.pr.details.heading"))
+            @subHeading(text = messages("checkYourAnswers.pr.details.heading", representativeShortName))
             @govukSummaryList(prDetailsSummaryList.withCssClass("govuk-!-margin-bottom-9"))
         }
 

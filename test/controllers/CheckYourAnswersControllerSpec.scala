@@ -118,9 +118,43 @@ class CheckYourAnswersControllerSpec extends SpecBase {
       }
     }
 
+    "onPageLoad must return OK when data is complete and has no ihtPaymentReference" in {
+      val userAnswers = prIndividualUserAnswers
+        .set(pages.beneficiary.BeneficiaryTypePage(0), BeneficiaryType.Individual)
+        .get
+        .set(
+          pages.beneficiary.BeneficiaryNamePage(0, BeneficiaryIndividual),
+          individualName
+        )
+        .get
+        .set(pages.beneficiary.BeneficiaryHasNinoPage(0), true)
+        .get
+        .set(pages.beneficiary.BeneficiaryNinoPage(0), testNino)
+        .get
+        .set(pages.beneficiary.BeneficiaryIhtPayablePage(0), BigDecimal("12.34"))
+        .get
+        .set(pages.beneficiary.BeneficiaryInterestPayablePage(0), BigDecimal("1.23"))
+        .get
+        .set(pages.beneficiary.BeneficiaryAddressPage(0), testPrAddress)
+        .get
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+
+      running(application) {
+        val request =
+          onPageLoadFakeRequest
+
+        val result = route(application, request).value
+
+        status(result) mustEqual OK
+      }
+    }
+
     "onPageLoadContinueMode" - {
       "must return OK and the correct view for a GET on change mode" in {
         val userAnswers = prIndividualUserAnswersNoAddress
+          .set(WhoRepresentsEstatePage, RepresentativeType.PPR)
+          .get
           .set(IHTPaymentReferencePage, "paymentRef")
           .get
 
@@ -166,6 +200,7 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           )
           val prDetailsSummaryList = SummaryListViewModel(
             rows = Seq(
+              WhoRepresentsEstateSummary.row(srn, userAnswers)(using messages(application)).get,
               PrTypeSummary.row(srn, userAnswers)(using messages(application)).get,
               PrIndividualNameSummary.row(srn, userAnswers)(using messages(application)).get
             )
@@ -180,6 +215,7 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           )
 
           status(result) mustEqual OK
+          contentAsString(result) must include("PPR details")
           contentAsString(result) mustEqual view(
             srn,
             deceasedDetailsSummaryList,
@@ -188,7 +224,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
             emptyBeneficiarySummaryListViewModel,
             None,
             submitBlocked = true,
-            Some("testSchemeName")
+            Some("testSchemeName"),
+            representativeShortName = "PPR"
           )(using
             request,
             messages(application)
@@ -218,6 +255,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           .set(NinoPage, validNino)
           .get
           .set(BirthDeathDatesPage, BirthDeathDates(testDateOfBirth, testDateOfDeath))
+          .get
+          .set(WhoRepresentsEstatePage, RepresentativeType.PR)
           .get
           .set(PrTypePage, PrType.Individual)
           .get
@@ -255,6 +294,7 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           )
           val prDetailsSummaryList = SummaryListViewModel(
             rows = Seq(
+              WhoRepresentsEstateSummary.row(srn, userAnswers)(using messages(application)).get,
               PrTypeSummary.row(srn, userAnswers)(using messages(application)).get,
               PrIndividualNameSummary.row(srn, userAnswers)(using messages(application)).get
             )
@@ -266,6 +306,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           )
 
           status(result) mustEqual OK
+          contentAsString(result) must include("PR details")
+          (contentAsString(result) must not).include("PPR details")
           contentAsString(result) mustEqual view(
             srn,
             deceasedDetailsSummaryList,
@@ -274,7 +316,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
             emptyBeneficiarySummaryListViewModel,
             Some(routes.AddressLookupStartController.start(srn = srn, mode = NormalMode, journeyRole = PrIndividual)),
             submitBlocked = false,
-            None
+            None,
+            representativeShortName = "PR"
           )(using
             request,
             messages(application)
@@ -302,6 +345,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           .set(NoNinoReasonPage, testReasonNoNino)
           .get
           .set(BirthDeathDatesPage, BirthDeathDates(testDateOfBirth, testDateOfDeath))
+          .get
+          .set(WhoRepresentsEstatePage, RepresentativeType.PPR)
           .get
           .set(PrTypePage, PrType.Individual)
           .get
@@ -339,6 +384,7 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           )
           val prDetailsSummaryList = SummaryListViewModel(
             rows = Seq(
+              WhoRepresentsEstateSummary.row(srn, userAnswers)(using messages(application)).get,
               PrTypeSummary.row(srn, userAnswers)(using messages(application)).get,
               PrIndividualNameSummary.row(srn, userAnswers)(using messages(application)).get
             )
@@ -350,6 +396,7 @@ class CheckYourAnswersControllerSpec extends SpecBase {
           )
 
           status(result) mustEqual OK
+          contentAsString(result) must include("PPR details")
           contentAsString(result) mustEqual view(
             srn,
             deceasedDetailsSummaryList,
@@ -358,7 +405,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
             emptyBeneficiarySummaryListViewModel,
             Some(routes.AddressLookupStartController.start(srn = srn, mode = NormalMode, journeyRole = PrIndividual)),
             submitBlocked = false,
-            None
+            None,
+            representativeShortName = "PPR"
           )(using
             request,
             messages(application)
@@ -403,7 +451,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
             emptyBeneficiarySummaryListViewModel,
             Some(routes.IndividualNameController.onPageLoad(srn = srn, mode = NormalMode, Deceased)),
             submitBlocked = false,
-            None
+            None,
+            representativeShortName = "PR"
           )(using
             request,
             messages(application)
@@ -473,7 +522,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
             emptyBeneficiarySummaryListViewModel,
             Some(routes.IndividualNameController.onPageLoad(srn = srn, mode = NormalMode, Deceased)),
             submitBlocked = false,
-            None
+            None,
+            representativeShortName = "PR"
           )(using
             request,
             messages(application)
@@ -545,7 +595,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
             emptyBeneficiarySummaryListViewModel,
             Some(routes.IndividualNameController.onPageLoad(srn = srn, mode = NormalMode, Deceased)),
             submitBlocked = false,
-            None
+            None,
+            representativeShortName = "PR"
           )(using
             request,
             messages(application)
@@ -634,7 +685,8 @@ class CheckYourAnswersControllerSpec extends SpecBase {
             beneficiarySummaryList,
             Some(routes.IndividualNameController.onPageLoad(srn = srn, mode = NormalMode, Deceased)),
             submitBlocked = false,
-            None
+            None,
+            representativeShortName = "PR"
           )(using
             request,
             messages(application)

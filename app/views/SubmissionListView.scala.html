@@ -46,7 +46,7 @@
 }
 
 @layout(
-    pageTitle    = title(form, messages("submissionList.title")),
+    pageTitle    = paginatedTitle(pagination, form, "submissionList.title"),
     showBackLink = true,
     fullWidth    = true
 ) {

@@ -362,6 +362,74 @@ class InheritanceTaxOnPensionsConnectorSpec extends SpecBase {
     }
   }
 
+  "getReportByFbNumber" - {
+
+    "must successfully get a report by fbNumber" in new SetUp {
+      val pstr = "12345678"
+      val fbNumber = "fbNumber"
+      val expectedResponse = HttpResponse(200, "")
+      val mockUrl =
+        s"http://inheritance-tax-on-pensions/ihtp/?pstr=$pstr&fbNumber=$fbNumber"
+
+      when(mockConfig.getReportByFbNumberUrl(eqTo(pstr), eqTo(fbNumber))).thenReturn(mockUrl)
+
+      when(requestBuilder.execute[Either[UpstreamErrorResponse, HttpResponse]](using any(), any()))
+        .thenReturn(Future.successful(Right(expectedResponse)))
+
+      when(requestBuilder.transform(any()))
+        .thenReturn(requestBuilder)
+
+      when(connector.httpClient.get(any())(using any())).thenReturn(requestBuilder)
+
+      whenReady(
+        connector.getReportByFbNumber(
+          pstr,
+          fbNumber,
+          schemeAdministratorOrPractitionerName,
+          schemeName,
+          srnVal,
+          role
+        )
+      ) {
+        _ mustBe Right(expectedResponse)
+      }
+
+      verify(connector.httpClient).get(eqTo(url"$mockUrl"))(using any())
+      verify(requestBuilder).transform(any())
+    }
+
+    "must return error when getting the report fails" in new SetUp {
+      val pstr = "12345678"
+      val fbNumber = "fbNumber"
+      val errorResponse = UpstreamErrorResponse("Retrieval failed", INTERNAL_SERVER_ERROR)
+      val mockUrl =
+        s"http://inheritance-tax-on-pensions/ihtp/?pstr=$pstr&fbNumber=$fbNumber"
+
+      when(mockConfig.getReportByFbNumberUrl(eqTo(pstr), eqTo(fbNumber))).thenReturn(mockUrl)
+
+      when(requestBuilder.execute[Either[UpstreamErrorResponse, HttpResponse]](using any(), any()))
+        .thenReturn(Future.successful(Left(errorResponse)))
+
+      when(requestBuilder.transform(any()))
+        .thenReturn(requestBuilder)
+
+      when(connector.httpClient.get(any())(using any())).thenReturn(requestBuilder)
+
+      whenReady(
+        connector.getReportByFbNumber(
+          pstr,
+          fbNumber,
+          schemeAdministratorOrPractitionerName,
+          schemeName,
+          srnVal,
+          role
+        )
+      ) {
+        _ mustBe Left(errorResponse)
+      }
+    }
+  }
+
   class SetUp {
 
     val id = "some_id"
