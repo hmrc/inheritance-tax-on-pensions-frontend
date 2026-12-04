@@ -55,15 +55,23 @@
 }
 
 @paymentReferenceContent(report: IhtpOverviewReport) = @{
-    report.ihtPaymentReference match {
-        case Some(ihtPaymentReference) => HtmlContent(linkWithHiddenText(
+    (report.ihtPaymentReference, report.fbNumber) match {
+        case (Some(ihtPaymentReference), _) if paid => HtmlContent(linkWithHiddenText(
             id                    = s"payment-reference-${report.fbNumber}",
             text                  = ihtPaymentReference,
             href                  = if(paid) viewPaidPageUrl(report.fbNumber) else "#",
             visuallyHiddenContent = s" ${messages("submissionList.table.paymentReference.hidden")}"
         ).toString)
-        case None => Text(messages("submissionList.table.paymentReference.unavailable"))
-    }
+        case (Some(paymentReference), Some(fbNumber)) if report.ihtStatus == "Submitted" => HtmlContent(linkWithHiddenText(
+            id = s"payment-reference-${report.fbNumber}",
+            text = paymentReference,
+            href = controllers.routes.ConfirmationController.onViewSubmitted(srn, fbNumber, paymentReference, report.ihtVersion).url,
+            visuallyHiddenContent = s" ${messages("submissionList.table.paymentReference.hidden")}"
+        ).toString)
+
+        case _ =>
+            Text(messages("submissionList.table.paymentReference.unavailable"))
+        }
 }
 
 @if(reports.nonEmpty) {

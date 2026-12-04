@@ -18,9 +18,11 @@ package controllers
 
 import services.{LockService, ReportRetrievalService}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
+import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage}
 import config.{Constants, FrontendAppConfig}
 import config.Constants._
 import controllers.actions._
+import models.UserAnswers
 import play.api.i18n.MessagesApi
 import views.html.ConfirmationView
 import models.SchemeId.Srn
@@ -69,6 +71,44 @@ class ConfirmationController @Inject() (
           logAndJourneyRecovery("Unable to show submission confirmation page, session values are missing")
       }
     }
+
+  def onViewSubmitted(srn: Srn, fbNumber: String, ihtPaymentReference: String, ihtVersion: String): Action[AnyContent] =
+    identify
+      .andThen(allowAccess(srn))
+      .async { implicit request =>
+        reportRetrievalService
+          .getReport(ihtPaymentReference, ihtVersion)
+          .map {
+            case Right(response) =>
+              val confirmationDetails = for {
+                userAnswers <- response.json.validate[UserAnswers].asOpt
+                paymentReference <- userAnswers.get(IHTPaymentReferencePage)
+                if paymentReference == ihtPaymentReference
+                paymentNoticeDate <- userAnswers.get(PaymentNoticeDatePage)
+              } yield (userAnswers, paymentReference, paymentNoticeDate)
+
+              confirmationDetails match {
+                case Some((userAnswers, paymentReference, paymentNoticeDate)) =>
+                  Ok(
+                    view(
+                      paymentReference,
+                      request.minimalDetails.email.decryptedValue,
+                      srn,
+                      appConfig.schemeDashboardUrl(srn, request.pensionSchemeId),
+                      calculateDueDateDefaultToNow(Some(paymentNoticeDate)),
+                      request.schemeDetails.schemeName,
+                      calculateNeedToPay(userAnswers),
+                      fbNumber
+                    )
+                  )
+                case None =>
+                  logAndJourneyRecovery("Unable to show submitted report confirmation page")
+              }
+
+            case Left(_) =>
+              logAndJourneyRecovery("Unable to retrieve submitted report")
+          }
+      }
 
   def onChange(srn: Srn, formBundleNo: String): Action[AnyContent] =
     identify.andThen(allowAccess(srn)).async { implicit request =>
