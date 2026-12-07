@@ -125,6 +125,31 @@ class ConfirmationControllerSpec extends SpecBase {
       }
     }
 
+    "must redirect to journey recovery when submitted report retrieval fails" in {
+      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
+
+      when(
+        mockInheritanceTaxOnPensionsConnector.getReport(any(), any(), any(), any(), any(), any(), any())(using any())
+      )
+        .thenReturn(Future.successful(Left(UpstreamErrorResponse("failed", INTERNAL_SERVER_ERROR))))
+
+      val application = applicationBuilder(userAnswers = None, usesSession = true)
+        .overrides(bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector))
+        .build()
+
+      running(application) {
+        val request = FakeRequest(
+          GET,
+          routes.ConfirmationController.onViewSubmitted(testSrn, testFormBundleNumber, paymentReference, "001").url
+        )
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
     "must redirect to CYA onChange" in {
       val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
       when(
