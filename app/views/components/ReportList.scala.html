@@ -56,10 +56,10 @@
 
 @paymentReferenceContent(report: IhtpOverviewReport) = @{
     (report.ihtPaymentReference, report.fbNumber) match {
-        case (Some(ihtPaymentReference), _) if paid => HtmlContent(linkWithHiddenText(
-            id                    = s"payment-reference-${report.fbNumber}",
+        case (Some(ihtPaymentReference), Some(fbNumber)) if paid => HtmlContent(linkWithHiddenText(
+            id                    = s"payment-reference-${fbNumber}",
             text                  = ihtPaymentReference,
-            href                  = if(paid) viewPaidPageUrl(report.fbNumber) else "#",
+            href                  = viewPaidPageUrl(Some(fbNumber)),
             visuallyHiddenContent = s" ${messages("submissionList.table.paymentReference.hidden")}"
         ).toString)
         case (Some(paymentReference), Some(fbNumber)) if report.ihtStatus == "Submitted" => HtmlContent(linkWithHiddenText(
