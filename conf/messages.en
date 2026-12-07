@@ -527,3 +527,10 @@ whoRepresentsEstate.change.hidden = type of representative
 
 representativeType.shortName.02 = PR
 representativeType.shortName.01 = PPR
+
+submissionError.startAgain.title = Sorry, there is a problem during submission
+submissionError.startAgain.heading = Sorry, there was a problem during submission
+submissionError.startAgain.guidance = Try using the service again in a few minutes.
+submissionError.startAgain.answersSaved = Your answers might of been submitted or will have been saved and be available for 30 days.
+submissionError.startAgain.reportProblem.prefix = You can also
+submissionError.startAgain.reportProblem.link = report an ongoing problem with this service

@@ -90,7 +90,7 @@ class PsaDeclarationControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
-    "must redirect to JourneyRecoveryController when submission fails" in {
+    "must redirect to SubmissionErrorController when submission fails" in {
       val mockReportSubmissionService = mock[ReportSubmissionService]
       val errorResponse = UpstreamErrorResponse("Submission failed", 500)
       when(mockReportSubmissionService.submitReport(any())(using any(), any()))
@@ -106,7 +106,7 @@ class PsaDeclarationControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        redirectLocation(result).value mustEqual routes.SubmissionErrorController.onPageLoad(srn).url
       }
     }
   }

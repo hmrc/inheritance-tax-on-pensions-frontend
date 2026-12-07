@@ -69,7 +69,7 @@ class PsaDeclarationController @Inject() (
               .addingToSession(FORM_BUNDLE_NO -> submissionResponse.success.ihtResponse.formBundleNo)
               .addingToSession(DUE_DATE -> calculateDueDateDefaultToNow(request.userAnswers.get(PaymentNoticeDatePage)))
               .addingToSession(NEED_TO_PAY -> calculateNeedToPay(request.userAnswers))
-          case Left(_) => logAndJourneyRecovery("unable to submit the IHTP report")
+          case Left(_) => logAndSubmissionError(srn, "unable to submit the IHTP report")
         }
       }
 }
