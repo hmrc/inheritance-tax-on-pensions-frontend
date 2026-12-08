@@ -88,7 +88,7 @@ class ConfirmationControllerSpec extends SpecBase {
       val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
 
       when(
-        mockInheritanceTaxOnPensionsConnector.getReport(any(), any(), any(), any(), any(), any(), any())(using any())
+        mockInheritanceTaxOnPensionsConnector.getReportByFbNumber(any(), any(), any(), any(), any(), any())(using any())
       )
         .thenReturn(Future.successful(Right(HttpResponse(OK, Json.toJson(userAnswers).toString))))
 
@@ -101,7 +101,7 @@ class ConfirmationControllerSpec extends SpecBase {
       running(application) {
         val request = FakeRequest(
           GET,
-          routes.ConfirmationController.onViewSubmitted(testSrn, testFormBundleNumber, paymentReference, "001").url
+          routes.ConfirmationController.onViewSubmitted(testSrn, testFormBundleNumber).url
         )
 
         val result = route(application, request).value
@@ -129,7 +129,7 @@ class ConfirmationControllerSpec extends SpecBase {
       val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
 
       when(
-        mockInheritanceTaxOnPensionsConnector.getReport(any(), any(), any(), any(), any(), any(), any())(using any())
+        mockInheritanceTaxOnPensionsConnector.getReportByFbNumber(any(), any(), any(), any(), any(), any())(using any())
       )
         .thenReturn(Future.successful(Left(UpstreamErrorResponse("failed", INTERNAL_SERVER_ERROR))))
 
@@ -140,7 +140,7 @@ class ConfirmationControllerSpec extends SpecBase {
       running(application) {
         val request = FakeRequest(
           GET,
-          routes.ConfirmationController.onViewSubmitted(testSrn, testFormBundleNumber, paymentReference, "001").url
+          routes.ConfirmationController.onViewSubmitted(testSrn, testFormBundleNumber).url
         )
 
         val result = route(application, request).value

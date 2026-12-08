@@ -65,7 +65,7 @@
         case (Some(paymentReference), Some(fbNumber)) if report.ihtStatus == "Submitted" => HtmlContent(linkWithHiddenText(
             id = s"payment-reference-${report.fbNumber}",
             text = paymentReference,
-            href = controllers.routes.ConfirmationController.onViewSubmitted(srn, fbNumber, paymentReference, report.ihtVersion).url,
+            href = controllers.routes.ConfirmationController.onViewSubmitted(srn, fbNumber).url,
             visuallyHiddenContent = s" ${messages("submissionList.table.paymentReference.hidden")}"
         ).toString)
 

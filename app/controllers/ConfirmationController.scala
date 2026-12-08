@@ -72,18 +72,17 @@ class ConfirmationController @Inject() (
       }
     }
 
-  def onViewSubmitted(srn: Srn, fbNumber: String, ihtPaymentReference: String, ihtVersion: String): Action[AnyContent] =
+  def onViewSubmitted(srn: Srn, fbNumber: String): Action[AnyContent] =
     identify
       .andThen(allowAccess(srn))
       .async { implicit request =>
         reportRetrievalService
-          .getReport(ihtPaymentReference, ihtVersion)
+          .getReportByFbNumber(fbNumber)
           .map {
             case Right(response) =>
               val confirmationDetails = for {
                 userAnswers <- response.json.validate[UserAnswers].asOpt
                 paymentReference <- userAnswers.get(IHTPaymentReferencePage)
-                if paymentReference == ihtPaymentReference
                 paymentNoticeDate <- userAnswers.get(PaymentNoticeDatePage)
               } yield (userAnswers, paymentReference, paymentNoticeDate)
 

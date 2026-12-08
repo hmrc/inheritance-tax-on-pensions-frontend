@@ -128,7 +128,7 @@ class SubmissionListControllerSpec extends SpecBase {
         paymentLink.size() mustBe 1
         paymentLink.text() must include(paymentReference)
         paymentLink.attr("href") mustBe routes.ConfirmationController
-          .onViewSubmitted(srn, testFormBundleNumber, paymentReference, "001")
+          .onViewSubmitted(srn, testFormBundleNumber)
           .url
 
         contentAsString(result) mustEqual view(
