@@ -74,6 +74,11 @@
                         href = Some(continueRoute.get.url)
                     )
                 )
+                @linkWithVisitedState(
+                    id = "delete-this-report",
+                    text = messages("continueAddingDetails.deleteThisReport"),
+                    href = routes.DeleteDraftReportController.onPageLoad(srn).url
+                )
             </div>
         } else if (submitBlocked) {
         } else {

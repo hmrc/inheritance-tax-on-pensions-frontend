@@ -316,7 +316,8 @@ checkYourAnswers.beneficiary.details.card.remove.hidden = {0}
 
 continueAddingDetails.title = Continue adding report details
 continueAddingDetails.heading = Continue adding report details
-continueAddingDetails.hint = Your previous answers have been saved.
+continueAddingDetails.hint = Your report has been saved as a draft. You can continue adding details, or you can delete this report.
+continueAddingDetails.deleteThisReport = Delete this report
 
 psaDeclaration.title = Declaration
 psaDeclaration.heading = Declaration
@@ -527,3 +528,7 @@ whoRepresentsEstate.change.hidden = type of representative
 
 representativeType.shortName.02 = PR
 representativeType.shortName.01 = PPR
+
+deleteDraftReport.title = Are you sure you want to delete the draft report for {0}?
+deleteDraftReport.heading = Are you sure you want to delete the draft report for {0}?
+deleteDraftReport.error.required = Select Yes or No

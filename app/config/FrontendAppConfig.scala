@@ -99,6 +99,9 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   def setUserAnswersUrl(): String =
     s"$inheritanceTaxOnPensionsHost/inheritance-tax-on-pensions/user-answers"
 
+  def deleteUserAnswersUrl(id: String): String =
+    s"$inheritanceTaxOnPensionsHost/inheritance-tax-on-pensions/user-answers/$id"
+
   def getSubmitReportUrl(pstr: String, userAnswersId: String): String =
     s"$inheritanceTaxOnPensionsHost/inheritance-tax-on-pensions/$pstr/submit-report/$userAnswersId"
 

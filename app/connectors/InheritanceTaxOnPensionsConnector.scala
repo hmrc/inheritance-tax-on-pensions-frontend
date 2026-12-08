@@ -76,6 +76,25 @@ class InheritanceTaxOnPensionsConnector @Inject() (
       )
       .execute[Either[UpstreamErrorResponse, UserAnswers]]
 
+  def deleteUserAnswers(
+    id: String,
+    schemeAdministratorOrPractitionerName: String,
+    schemeName: String,
+    srnVal: String,
+    role: String
+  )(implicit hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+    httpClient
+      .delete(url"${config.deleteUserAnswersUrl(id)}")
+      .transform(
+        _.addHttpHeaders(
+          SRN_HEADER -> srnVal,
+          USERNAME_HEADER -> schemeAdministratorOrPractitionerName,
+          SCHEME_NAME_HEADER -> schemeName,
+          ROLE_HEADER -> role
+        )
+      )
+      .execute[Either[UpstreamErrorResponse, HttpResponse]]
+
   def submitReport(
     pstr: String,
     userAnswersId: String,
