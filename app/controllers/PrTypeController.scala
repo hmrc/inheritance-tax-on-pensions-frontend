@@ -59,7 +59,7 @@ class PrTypeController @Inject() (
           case Some(prType) => form.fill(prType)
         }
 
-        Ok(view(preparedForm, srn, mode, RepresentativeTypeHelper.fullName(request.userAnswers)))
+        Ok(view(preparedForm, srn, mode, RepresentativeTypeHelper.shortName(request.userAnswers)))
       }
 
   def onSubmit(srn: Srn, mode: Mode): Action[AnyContent] =
@@ -73,7 +73,7 @@ class PrTypeController @Inject() (
           .fold(
             formWithErrors =>
               Future.successful(
-                BadRequest(view(formWithErrors, srn, mode, RepresentativeTypeHelper.fullName(request.userAnswers)))
+                BadRequest(view(formWithErrors, srn, mode, RepresentativeTypeHelper.shortName(request.userAnswers)))
               ),
             prType =>
               for {

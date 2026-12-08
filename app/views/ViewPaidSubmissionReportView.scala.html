@@ -31,6 +31,7 @@
 )
 
 @(srn: Srn, deceasedDetailsSummaryList: SummaryList, prDetailsSummaryList: SummaryList, paymentNoticeDetailsSummaryList: SummaryList, beneficiaryList: List[SummaryList], schemeName: String, representativeShortName: String)(implicit request: Request[?], messages: Messages)
+
 @insetContent = @{
     HtmlFormat.fill(Seq(
         Html(s"${messages("viewPaidSubmissionReport.inset.paid")}<br>${messages("viewPaidSubmissionReport.inset.contact")} "),

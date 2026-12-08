@@ -16,10 +16,22 @@
 
 package views
 
-import play.api.i18n.Messages
 import play.api.data.Form
+import play.api.i18n.Messages
+import viewmodels.SubmissionListPagination
 
 object ViewUtils {
+
+  def paginatedTitle(
+    pagination: SubmissionListPagination,
+    form: Form[?],
+    title: String,
+    section: Option[String] = None
+  )(implicit messages: Messages): String =
+    titleNoForm(
+      title = s"${errorPrefix(form)}${messages(title)}${paginationPostfix(pagination)}",
+      section = section
+    )
 
   def title(form: Form[?], title: String, section: Option[String] = None)(implicit messages: Messages): String =
     titleNoForm(
@@ -32,4 +44,11 @@ object ViewUtils {
 
   def errorPrefix(form: Form[?])(implicit messages: Messages): String =
     if (form.hasErrors || form.hasGlobalErrors) s"${messages("error.title.prefix")} " else ""
+
+  private def paginationPostfix(pagination: SubmissionListPagination)(implicit messages: Messages): String =
+    if (pagination.totalPages > 1 && pagination.currentPage > 1) {
+      s" ${messages("site.title.postfix", pagination.currentPage, pagination.totalPages)}"
+    } else {
+      ""
+    }
 }

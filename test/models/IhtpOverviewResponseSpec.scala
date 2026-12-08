@@ -25,46 +25,49 @@ class IhtpOverviewResponseSpec extends SpecBase {
 
   private val validNino: String = ninoGen.sample.value
   private val submissionDate = Instant.parse("2026-04-10T16:12:49Z")
-  private val paymentDueDate = LocalDate.of(2026, 2, 2)
+  private val testDateNoticeReceived = LocalDate.of(2026, 2, 2)
+  private val testPaymentDueDate = testDateNoticeReceived.plusDays(35)
 
   private val report = IhtpOverviewReport(
     uuid = None,
     fbNumber = Some(testFormBundleNumber),
     submissionDate = Some(submissionDate),
-    paymentDueDate = Some(paymentDueDate),
+    dateNoticeReceived = Some(testDateNoticeReceived),
+    paymentDueDate = Some(testPaymentDueDate),
     ihtVersion = "001",
     inheritanceTaxReference = inheritanceTaxReference,
     ihtPaymentReference = Some(paymentReference),
     firstForename = Some("Firstname"),
     surname = Some("Surname"),
     nino = Some(validNino),
-    ihtStatus = "Not reconciled",
+    ihtStatus = "Submitted",
     allocatedDate = None
   )
 
-  private val success = IhtpOverviewSuccess(
-    ihtpOverview = Seq(report)
+  private val ihtNoticeOverviewResponse = IhtpOverviewSuccess(
+    ihtNoticeDetails = Seq(report)
   )
 
-  private val response = IhtpOverviewResponse(success)
+  private val response = IhtpOverviewResponse(ihtNoticeOverviewResponse)
 
   "IhtpOverviewResponse" - {
 
     "must successfully read from json" in {
       val json = Json.obj(
-        "success" -> Json.obj(
-          "ihtpOverview" -> Json.arr(
+        "ihtNoticeOverviewResponse" -> Json.obj(
+          "ihtNoticeDetails" -> Json.arr(
             Json.obj(
               "fbNumber" -> testFormBundleNumber,
               "submissionDate" -> "2026-04-10T16:12:49Z",
-              "paymentDueDate" -> "2026-02-02",
+              "dateNoticeReceived" -> "2026-02-02",
+              "paymentDueDate" -> "2026-03-09",
               "ihtVersion" -> "001",
               "inheritanceTaxReference" -> inheritanceTaxReference,
               "ihtPaymentReference" -> paymentReference,
               "firstForename" -> "Firstname",
               "surname" -> "Surname",
               "nino" -> validNino,
-              "ihtStatus" -> "Not reconciled"
+              "ihtStatus" -> "Submitted"
             )
           )
         )
@@ -76,16 +79,21 @@ class IhtpOverviewResponseSpec extends SpecBase {
     "must successfully write to json" in {
       val json = Json.toJson(response)
 
-      (json \ "success" \ "ihtpOverview" \ 0 \ "fbNumber").as[String] mustBe testFormBundleNumber
-      (json \ "success" \ "ihtpOverview" \ 0 \ "submissionDate").as[String] mustBe "2026-04-10T16:12:49Z"
-      (json \ "success" \ "ihtpOverview" \ 0 \ "paymentDueDate").as[String] mustBe "2026-02-02"
-      (json \ "success" \ "ihtpOverview" \ 0 \ "ihtVersion").as[String] mustBe "001"
-      (json \ "success" \ "ihtpOverview" \ 0 \ "inheritanceTaxReference").as[String] mustBe inheritanceTaxReference
-      (json \ "success" \ "ihtpOverview" \ 0 \ "ihtPaymentReference").as[String] mustBe paymentReference
-      (json \ "success" \ "ihtpOverview" \ 0 \ "firstForename").as[String] mustBe "Firstname"
-      (json \ "success" \ "ihtpOverview" \ 0 \ "surname").as[String] mustBe "Surname"
-      (json \ "success" \ "ihtpOverview" \ 0 \ "nino").as[String] mustBe validNino
-      (json \ "success" \ "ihtpOverview" \ 0 \ "ihtStatus").as[String] mustBe "Not reconciled"
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "fbNumber").as[String] mustBe testFormBundleNumber
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "submissionDate")
+        .as[String] mustBe "2026-04-10T16:12:49Z"
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "dateNoticeReceived")
+        .as[String] mustBe "2026-02-02"
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "paymentDueDate").as[String] mustBe "2026-03-09"
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "ihtVersion").as[String] mustBe "001"
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "inheritanceTaxReference")
+        .as[String] mustBe inheritanceTaxReference
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "ihtPaymentReference")
+        .as[String] mustBe paymentReference
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "firstForename").as[String] mustBe "Firstname"
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "surname").as[String] mustBe "Surname"
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "nino").as[String] mustBe validNino
+      (json \ "ihtNoticeOverviewResponse" \ "ihtNoticeDetails" \ 0 \ "ihtStatus").as[String] mustBe "Submitted"
     }
 
     "must fail to read when success is missing" in {
@@ -93,9 +101,9 @@ class IhtpOverviewResponseSpec extends SpecBase {
     }
 
     "must expose its case class values" in {
-      response.success mustBe success
-      response.copy(success = success) mustBe response
-      response.productElement(0) mustBe success
+      response.ihtNoticeOverviewResponse mustBe ihtNoticeOverviewResponse
+      response.copy(ihtNoticeOverviewResponse = ihtNoticeOverviewResponse) mustBe response
+      response.productElement(0) mustBe ihtNoticeOverviewResponse
       response.productArity mustBe 1
       response.productPrefix mustBe "IhtpOverviewResponse"
       response.toString must include("IhtpOverviewResponse")
@@ -106,16 +114,16 @@ class IhtpOverviewResponseSpec extends SpecBase {
 
     "must successfully read from json" in {
       val json = Json.obj(
-        "ihtpOverview" -> Json.arr(Json.toJson(report))
+        "ihtNoticeDetails" -> Json.arr(Json.toJson(report))
       )
 
-      json.validate[IhtpOverviewSuccess] mustBe JsSuccess(success)
+      json.validate[IhtpOverviewSuccess] mustBe JsSuccess(ihtNoticeOverviewResponse)
     }
 
     "must successfully write to json" in {
-      val json = Json.toJson(success)
+      val json = Json.toJson(ihtNoticeOverviewResponse)
 
-      (json \ "ihtpOverview").as[Seq[IhtpOverviewReport]] mustBe Seq(report)
+      (json \ "ihtNoticeDetails").as[Seq[IhtpOverviewReport]] mustBe Seq(report)
     }
 
     "must read and write an empty overview list" in {
@@ -123,7 +131,7 @@ class IhtpOverviewResponseSpec extends SpecBase {
       val json = Json.toJson(success)
 
       json.validate[IhtpOverviewSuccess] mustBe JsSuccess(success)
-      (json \ "ihtpOverview").as[Seq[IhtpOverviewReport]] mustBe Seq.empty
+      (json \ "ihtNoticeDetails").as[Seq[IhtpOverviewReport]] mustBe Seq.empty
     }
 
     "must fail to read when required fields are missing" in {
@@ -131,12 +139,12 @@ class IhtpOverviewResponseSpec extends SpecBase {
     }
 
     "must expose its case class values" in {
-      success.ihtpOverview mustBe Seq(report)
-      success.copy(ihtpOverview = Seq(report)) mustBe success
-      success.productElement(0) mustBe Seq(report)
-      success.productArity mustBe 1
-      success.productPrefix mustBe "IhtpOverviewSuccess"
-      success.toString must include("IhtpOverviewSuccess")
+      ihtNoticeOverviewResponse.ihtNoticeDetails mustBe Seq(report)
+      ihtNoticeOverviewResponse.copy(ihtNoticeDetails = Seq(report)) mustBe ihtNoticeOverviewResponse
+      ihtNoticeOverviewResponse.productElement(0) mustBe Seq(report)
+      ihtNoticeOverviewResponse.productArity mustBe 1
+      ihtNoticeOverviewResponse.productPrefix mustBe "IhtpOverviewSuccess"
+      ihtNoticeOverviewResponse.toString must include("IhtpOverviewSuccess")
     }
   }
 
@@ -146,14 +154,15 @@ class IhtpOverviewResponseSpec extends SpecBase {
       val json = Json.obj(
         "fbNumber" -> testFormBundleNumber,
         "submissionDate" -> "2026-04-10T16:12:49Z",
-        "paymentDueDate" -> "2026-02-02",
+        "dateNoticeReceived" -> "2026-02-02",
+        "paymentDueDate" -> "2026-03-09",
         "ihtVersion" -> "001",
         "inheritanceTaxReference" -> inheritanceTaxReference,
         "ihtPaymentReference" -> paymentReference,
         "firstForename" -> "Firstname",
         "surname" -> "Surname",
         "nino" -> validNino,
-        "ihtStatus" -> "Not reconciled"
+        "ihtStatus" -> "Submitted"
       )
 
       json.validate[IhtpOverviewReport] mustBe JsSuccess(report)
@@ -177,6 +186,7 @@ class IhtpOverviewResponseSpec extends SpecBase {
           uuid = None,
           fbNumber = None,
           submissionDate = None,
+          dateNoticeReceived = None,
           paymentDueDate = None,
           ihtVersion = "000",
           inheritanceTaxReference = secondInheritanceTaxReference,
@@ -214,7 +224,7 @@ class IhtpOverviewResponseSpec extends SpecBase {
           "inheritanceTaxReference" -> inheritanceTaxReference,
           "firstForename" -> "Firstname",
           "surname" -> "Surname",
-          "ihtStatus" -> "Not reconciled"
+          "ihtStatus" -> "Submitted"
         )
         .validate[IhtpOverviewReport] mustBe a[JsError]
     }
@@ -224,12 +234,13 @@ class IhtpOverviewResponseSpec extends SpecBase {
         .obj(
           "fbNumber" -> testFormBundleNumber,
           "submissionDate" -> "not-a-date",
+          "dateNoticeReceived" -> "not-a-date",
           "paymentDueDate" -> "not-a-date",
           "ihtVersion" -> "001",
           "inheritanceTaxReference" -> inheritanceTaxReference,
           "firstForename" -> "Firstname",
           "surname" -> "Surname",
-          "ihtStatus" -> "Not reconciled"
+          "ihtStatus" -> "Submitted"
         )
         .validate[IhtpOverviewReport] mustBe a[JsError]
     }
@@ -237,14 +248,15 @@ class IhtpOverviewResponseSpec extends SpecBase {
     "must expose all case class values" in {
       report.fbNumber mustBe Some(testFormBundleNumber)
       report.submissionDate mustBe Some(submissionDate)
-      report.paymentDueDate mustBe Some(paymentDueDate)
+      report.dateNoticeReceived mustBe Some(testDateNoticeReceived)
+      report.paymentDueDate mustBe Some(testPaymentDueDate)
       report.ihtVersion mustBe "001"
       report.inheritanceTaxReference mustBe inheritanceTaxReference
       report.ihtPaymentReference mustBe Some(paymentReference)
       report.firstForename mustBe Some("Firstname")
       report.surname mustBe Some("Surname")
       report.nino mustBe Some(validNino)
-      report.ihtStatus mustBe "Not reconciled"
+      report.ihtStatus mustBe "Submitted"
       report.allocatedDate mustBe None
       report.copy(
         fbNumber = report.fbNumber,
@@ -259,7 +271,7 @@ class IhtpOverviewResponseSpec extends SpecBase {
         ihtStatus = report.ihtStatus,
         allocatedDate = report.allocatedDate
       ) mustBe report
-      report.productArity mustBe 12
+      report.productArity mustBe 13
       report.productPrefix mustBe "IhtpOverviewReport"
       (report.productIterator.toSeq must contain).allOf(
         Some(testFormBundleNumber),

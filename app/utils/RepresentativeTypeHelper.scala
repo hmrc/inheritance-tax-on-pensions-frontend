@@ -28,6 +28,4 @@ object RepresentativeTypeHelper {
   def shortName(userAnswers: UserAnswers)(implicit messages: Messages): String =
     messages(s"representativeType.shortName.${fromUserAnswers(userAnswers)}")
 
-  def fullName(userAnswers: UserAnswers)(implicit messages: Messages): String =
-    messages(s"representativeType.fullName.${fromUserAnswers(userAnswers)}")
 }
