@@ -77,7 +77,8 @@
                 @linkWithVisitedState(
                     id = "delete-this-report",
                     text = messages("continueAddingDetails.deleteThisReport"),
-                    href = routes.DeleteDraftReportController.onPageLoad(srn).url
+                    href = routes.DeleteDraftReportController.onPageLoad(srn).url,
+                    classes = "govuk-link govuk-!-margin-left-3"
                 )
             </div>
         } else if (submitBlocked) {
