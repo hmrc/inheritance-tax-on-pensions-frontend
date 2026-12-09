@@ -122,6 +122,15 @@ class SubmissionListControllerSpec extends SpecBase {
 
         status(result) mustEqual OK
 
+        val document = org.jsoup.Jsoup.parse(contentAsString(result))
+        val paymentLink = document.select("a[id^=payment-reference-]")
+
+        paymentLink.size() mustBe 1
+        paymentLink.text() must include(paymentReference)
+        paymentLink.attr("href") mustBe routes.ConfirmationController
+          .onViewSubmitted(srn, testFormBundleNumber)
+          .url
+
         contentAsString(result) mustEqual view(
           form,
           srn,
@@ -133,6 +142,34 @@ class SubmissionListControllerSpec extends SpecBase {
           request,
           messages(application)
         ).toString
+      }
+    }
+
+    "must not display a payment reference link for an in-progress report" in {
+      val service = mock[SubmissionListService]
+
+      val report = overviewReport.copy(
+        uuid = Some(testUuid),
+        ihtStatus = "In progress"
+      )
+
+      when(service.getSubmissionList(any(), any(), any())(using any(), any()))
+        .thenReturn(Future.successful(Right(IhtpOverviewResponse(IhtpOverviewSuccess(Seq(report))))))
+
+      val application = applicationBuilder(userAnswers = None)
+        .overrides(bind[SubmissionListService].toInstance(service))
+        .build()
+
+      running(application) {
+        val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
+
+        status(result) mustEqual OK
+
+        val document = org.jsoup.Jsoup.parse(contentAsString(result))
+
+        document.select("tbody tr").size() mustBe 1
+        document.select("a[id^=payment-reference-]").size() mustBe 0
+        document.select("tbody").text() must include("Available after submission")
       }
     }
 

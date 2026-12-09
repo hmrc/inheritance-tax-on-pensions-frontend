@@ -19,10 +19,12 @@ package controllers
 import play.api.test.FakeRequest
 import services.LockService
 import connectors.InheritanceTaxOnPensionsConnector
+import pages.{IHTPaymentReferencePage, PaymentNoticeDatePage}
 import play.api.inject.bind
 import views.html.ConfirmationView
 import base.SpecBase
 import config.Constants._
+import play.api.libs.json.Json
 import uk.gov.hmrc.http.{HttpResponse, UpstreamErrorResponse}
 import models.SchemeId
 import org.mockito.ArgumentMatchers.any
@@ -71,6 +73,80 @@ class ConfirmationControllerSpec extends SpecBase {
           request,
           messages(application)
         ).toString
+      }
+    }
+
+    "must return OK and the correct confirmation view for a submitted report" in {
+      val userAnswers = emptyUserAnswers
+        .set(IHTPaymentReferencePage, paymentReference)
+        .success
+        .value
+        .set(PaymentNoticeDatePage, testPaymentNoticeDate)
+        .success
+        .value
+
+      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
+
+      when(
+        mockInheritanceTaxOnPensionsConnector.getReportByFbNumber(any(), any(), any(), any(), any(), any())(using any())
+      )
+        .thenReturn(Future.successful(Right(HttpResponse(OK, Json.toJson(userAnswers).toString))))
+
+      val application = applicationBuilder(userAnswers = None, usesSession = true)
+        .overrides(
+          bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector)
+        )
+        .build()
+
+      running(application) {
+        val request = FakeRequest(
+          GET,
+          routes.ConfirmationController.onViewSubmitted(testSrn, testFormBundleNumber).url
+        )
+
+        val result = route(application, request).value
+
+        val view = application.injector.instanceOf[ConfirmationView]
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(
+          paymentReference,
+          email,
+          testSrn,
+          url,
+          formattedDate,
+          schemeName,
+          "1,000.000.000.21",
+          testFormBundleNumber
+        )(using
+          request,
+          messages(application)
+        ).toString
+      }
+    }
+
+    "must redirect to journey recovery when submitted report retrieval fails" in {
+      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
+
+      when(
+        mockInheritanceTaxOnPensionsConnector.getReportByFbNumber(any(), any(), any(), any(), any(), any())(using any())
+      )
+        .thenReturn(Future.successful(Left(UpstreamErrorResponse("failed", INTERNAL_SERVER_ERROR))))
+
+      val application = applicationBuilder(userAnswers = None, usesSession = true)
+        .overrides(bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector))
+        .build()
+
+      running(application) {
+        val request = FakeRequest(
+          GET,
+          routes.ConfirmationController.onViewSubmitted(testSrn, testFormBundleNumber).url
+        )
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
       }
     }
 
