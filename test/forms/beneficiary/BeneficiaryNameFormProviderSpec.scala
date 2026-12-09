@@ -126,20 +126,20 @@ class BeneficiaryNameFormProviderSpec extends forms.behaviours.StringFieldBehavi
 
       val result = form.bind(
         Map(
-          "title" -> " Mr ",
-          "firstForename" -> " Firstname ",
-          "secondForename" -> " Middlename ",
-          "surname" -> " Surname "
+          "title" -> " M  r ",
+          "firstForename" -> " First name ",
+          "secondForename" -> " Middle  name ",
+          "surname" -> " Sur  name "
         )
       )
 
       result.errors mustBe empty
       result.value mustBe Some(
         IndividualName(
-          title = Some("Mr"),
-          firstForename = "Firstname",
-          secondForename = Some("Middlename"),
-          surname = "Surname"
+          title = Some("M r"),
+          firstForename = "First name",
+          secondForename = Some("Middle name"),
+          surname = "Sur name"
         )
       )
     }
