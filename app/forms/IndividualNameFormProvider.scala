@@ -30,7 +30,7 @@ class IndividualNameFormProvider @Inject() extends Mappings {
       mapping(
         "title" -> optional(
           text()
-            .transform[String](input => input.trim.replaceAll("\\s+", " "), identity)
+            .transform[String](normaliseWhitespace, identity)
             .verifying(
               firstError(
                 regexp(nameRegex, s"${journeyRole.key}.error.title.pattern"),
@@ -39,7 +39,7 @@ class IndividualNameFormProvider @Inject() extends Mappings {
             )
         ),
         "firstForename" -> text(s"${journeyRole.key}.error.firstForename.required")
-          .transform[String](input => input.trim.replaceAll("\\s+", " "), identity)
+          .transform[String](normaliseWhitespace, identity)
           .verifying(
             firstError(
               regexp(nameRegex, s"${journeyRole.key}.error.firstForename.pattern"),
@@ -48,7 +48,7 @@ class IndividualNameFormProvider @Inject() extends Mappings {
           ),
         "secondForename" -> optional(
           text()
-            .transform[String](input => input.trim.replaceAll("\\s+", " "), identity)
+            .transform[String](normaliseWhitespace, identity)
             .verifying(
               firstError(
                 regexp(nameRegex, s"${journeyRole.key}.error.secondForename.pattern"),
@@ -57,7 +57,7 @@ class IndividualNameFormProvider @Inject() extends Mappings {
             )
         ),
         "surname" -> text(s"${journeyRole.key}.error.surname.required")
-          .transform[String](input => input.trim.replaceAll("\\s+", " "), identity)
+          .transform[String](normaliseWhitespace, identity)
           .verifying(
             firstError(
               regexp(nameRegex, s"${journeyRole.key}.error.surname.pattern"),
