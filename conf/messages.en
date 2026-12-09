@@ -317,7 +317,7 @@ checkYourAnswers.beneficiary.details.card.remove.hidden = {0}
 continueAddingDetails.title = Continue adding report details
 continueAddingDetails.heading = Continue adding report details
 continueAddingDetails.hint = This report is in progress. Your previous answers have been saved.
-continueAddingDetails.deleteThisReport = Delete this report
+continueAddingDetails.deleteThisReport = Delete report
 
 psaDeclaration.title = Declaration
 psaDeclaration.heading = Declaration
