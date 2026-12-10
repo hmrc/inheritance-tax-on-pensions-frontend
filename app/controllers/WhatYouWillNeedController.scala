@@ -31,7 +31,7 @@ class WhatYouWillNeedController @Inject() (
   identify: IdentifierAction,
   allowAccess: AllowAccessActionWithSessionCacheProvider,
   getData: DataRetrievalAction,
-  requireData: DataRequiredAction,
+  createData: DataCreationAction,
   val controllerComponents: MessagesControllerComponents,
   view: WhatYouWillNeedView
 ) extends FrontendBaseController
@@ -47,7 +47,7 @@ class WhatYouWillNeedController @Inject() (
     identify
       .andThen(allowAccess(srn))
       .andThen(getData)
-      .andThen(requireData) { implicit request =>
+      .andThen(createData) { implicit request =>
         Redirect(routes.InheritanceTaxReferenceController.onPageLoad(srn, NormalMode))
           .removingFromSession("uuid")
       }

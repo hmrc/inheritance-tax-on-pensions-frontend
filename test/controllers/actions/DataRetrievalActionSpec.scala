@@ -55,9 +55,9 @@ class DataRetrievalActionSpec extends SpecBase with MockitoSugar {
         .thenReturn(Future(Left(notFound)))
       val action = new Harness(userAnswersService)
 
-      "must set userAnswers to new instance in the request" in {
+      "must set userAnswers to None in the request" in {
         val result = action.callTransform(request).futureValue
-        result.userAnswers mustBe defined
+        result.userAnswers mustBe None
       }
     }
 
@@ -133,7 +133,7 @@ class DataRetrievalActionSpec extends SpecBase with MockitoSugar {
         .thenReturn(Future(Left(serverError)))
       val action = new Harness(userAnswersService)
 
-      "must set userAnswers to new instance in the request" in {
+      "must set userAnswers to None in the request" in {
         val result = action.callTransform(request).futureValue
         result.userAnswers mustBe None
       }
