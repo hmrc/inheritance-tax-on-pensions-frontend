@@ -529,3 +529,10 @@ representativeType.shortName.02 = PR
 representativeType.shortName.01 = PPR
 representativeType.fullName.02 = personal representative (PR)
 representativeType.fullName.01 = prospective personal representative (PPR)
+
+duplicateSubmissionError.startAgain.title = Sorry, there is a problem during submission
+duplicateSubmissionError.startAgain.heading = Sorry, there was a problem during submission
+duplicateSubmissionError.startAgain.guidance = Try using the service again in a few minutes.
+duplicateSubmissionError.startAgain.answersSaved = Your answers might of been submitted or will have been saved and be available for 30 days.
+duplicateSubmissionError.startAgain.reportProblem.prefix = You can also
+duplicateSubmissionError.startAgain.reportProblem.link = report an ongoing problem with this service

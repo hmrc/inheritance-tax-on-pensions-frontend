@@ -92,8 +92,11 @@ class PspDeclarationController @Inject() (
                     DUE_DATE -> calculateDueDateDefaultToNow(request.userAnswers.get(PaymentNoticeDatePage))
                   )
                   .addingToSession(NEED_TO_PAY -> calculateNeedToPay(request.userAnswers))
-              case Left(_) =>
-                logAndJourneyRecovery("unable to submit the IHTP report")
+              case Left(errorResponse)
+                if errorResponse.message
+                  .eq("The request was received but could not be processed due to a duplicate submission") =>
+                logAndDuplicateSubmissionError(srn, "duplicate submission error received")
+              case Left(_) => logAndJourneyRecovery("unable to submit the IHTP report")
             }
         )
     }
