@@ -48,12 +48,24 @@ class NoNinoReasonFormProviderSpec extends StringFieldBehaviours with Regex with
       )
     )
 
+    "must trim whitespace" in {
+      val result = form.bind(Map(fieldName -> " Isn't    an adult "))
+
+      result.errors mustBe empty
+      result.value mustBe Some("Isn't an adult")
+    }
+
+    "must normalise carriage returns and newlines" in {
+      val result = form.bind(Map(fieldName -> "abc\rabc\nabc"))
+
+      result.errors mustBe empty
+      result.value mustBe Some("abc abc abc")
+    }
+
     Seq(
       "%" -> "percent sign",
       "$" -> "dollar sign",
       "£" -> "pound sign",
-      "abc\rabc" -> "carriage return",
-      "abc\nabc" -> "newline",
       "\"" -> "quote",
       "&" -> "ampersand"
     ).foreach((invalidCharacter, description) =>

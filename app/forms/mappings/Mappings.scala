@@ -52,7 +52,7 @@ trait Mappings extends Formatters with Constraints with Regex {
     args: Seq[String] = Seq.empty
   ): Mapping[String] =
     text(requiredKey, args)
-      .transform[String](_.trim, identity)
+      .transform[String](normaliseWhitespace, identity)
       .verifying(maxLength(maximum, maxLengthKey))
       .verifying(regexp(regex, invalidKey))
 

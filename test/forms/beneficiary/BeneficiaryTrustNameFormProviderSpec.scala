@@ -55,12 +55,24 @@ class BeneficiaryTrustNameFormProviderSpec extends SpecBase with Regex {
       )
     }
 
+    "must trim whitespace" in {
+      val result = form.bind(Map("value" -> " This is a    trust "))
+
+      result.errors mustBe empty
+      result.value mustBe Some("This is a trust")
+    }
+
+    "must normalise carriage returns and newlines" in {
+      val result = form.bind(Map("value" -> "This\r is a\ntrust"))
+
+      result.errors mustBe empty
+      result.value mustBe Some("This is a trust")
+    }
+
     Seq(
       "%" -> "percent sign",
       "$" -> "dollar sign",
       "£" -> "pound sign",
-      "a\rb" -> "carriage return",
-      "a\nb" -> "newline",
       "\"" -> "quote"
     ).foreach { case (invalidCharacter, description) =>
       s"must reject a $description" in {
