@@ -27,10 +27,10 @@ import javax.inject.Inject
 class DuplicateSubmissionErrorController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: DuplicateSubmissionErrorView
-  ) extends FrontendBaseController
-  with I18nSupport {
+) extends FrontendBaseController
+    with I18nSupport {
 
-    def onPageLoad(srn: Srn): Action[AnyContent] = Action { implicit request =>
-      Ok(view(srn))
-    }
+  def onPageLoad(srn: Srn): Action[AnyContent] = Action { implicit request =>
+    Ok(view(srn))
+  }
 }

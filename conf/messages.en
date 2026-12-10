@@ -316,7 +316,8 @@ checkYourAnswers.beneficiary.details.card.remove.hidden = {0}
 
 continueAddingDetails.title = Continue adding report details
 continueAddingDetails.heading = Continue adding report details
-continueAddingDetails.hint = Your previous answers have been saved.
+continueAddingDetails.hint = This report is in progress. Your previous answers have been saved.
+continueAddingDetails.deleteThisReport = Delete report
 
 psaDeclaration.title = Declaration
 psaDeclaration.heading = Declaration
@@ -529,6 +530,10 @@ representativeType.shortName.02 = PR
 representativeType.shortName.01 = PPR
 representativeType.fullName.02 = personal representative (PR)
 representativeType.fullName.01 = prospective personal representative (PPR)
+
+deleteDraftReport.title = Are you sure you want to delete the draft report for the deceased
+deleteDraftReport.heading = Are you sure you want to delete the draft report for {0}?
+deleteDraftReport.error.required = Select Yes or No
 
 duplicateSubmissionError.startAgain.title = Sorry, there is a problem during submission
 duplicateSubmissionError.startAgain.heading = Sorry, there was a problem during submission

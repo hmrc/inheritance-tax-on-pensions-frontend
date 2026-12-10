@@ -70,9 +70,15 @@
             <div class="govuk-button-group">
                 @govukButton(
                     Button(
-                        content = Text(messages("site.continue")),
+                        content = Text(messages("continueAddingDetails.heading")),
                         href = Some(continueRoute.get.url)
                     )
+                )
+                @linkWithVisitedState(
+                    id = "delete-this-report",
+                    text = messages("continueAddingDetails.deleteThisReport"),
+                    href = routes.DeleteDraftReportController.onPageLoad(srn).url,
+                    classes = "govuk-link govuk-!-margin-left-6"
                 )
             </div>
         } else if (submitBlocked) {

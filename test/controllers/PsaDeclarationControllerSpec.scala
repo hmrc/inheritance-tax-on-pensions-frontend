@@ -112,7 +112,8 @@ class PsaDeclarationControllerSpec extends SpecBase with MockitoSugar {
 
     "must redirect to DuplicateSubmissionErrorController when submission is a duplicate" in {
       val mockReportSubmissionService = mock[ReportSubmissionService]
-      val errorResponse = UpstreamErrorResponse("The request was received but could not be processed due to a duplicate submission", 422)
+      val errorResponse =
+        UpstreamErrorResponse("The request was received but could not be processed due to a duplicate submission", 422)
       when(mockReportSubmissionService.submitReport(any())(using any(), any()))
         .thenReturn(Future.successful(Left(errorResponse)))
 
