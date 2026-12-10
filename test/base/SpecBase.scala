@@ -88,6 +88,7 @@ trait SpecBase
         bind[DataRequiredAction].to[DataRequiredActionImpl],
         identifierActionBind,
         bind[DataRetrievalAction].toInstance(new FakeDataRetrievalAction(userAnswers)),
+        bind[DataCreationAction].toInstance(new FakeDataCreationAction(userAnswers)),
         bind[LockService].toInstance(lockService),
         allowAccessBind
       )
