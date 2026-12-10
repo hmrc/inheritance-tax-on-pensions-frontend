@@ -194,3 +194,6 @@ GET         /:srn/who-represents-estate                 controllers.WhoRepresent
 POST        /:srn/who-represents-estate                 controllers.WhoRepresentsEstateController.onSubmit(srn: Srn, mode: Mode = NormalMode)
 GET         /:srn/change-who-represents-estate          controllers.WhoRepresentsEstateController.onPageLoad(srn: Srn, mode: Mode = CheckMode)
 POST        /:srn/change-who-represents-estate          controllers.WhoRepresentsEstateController.onSubmit(srn: Srn, mode: Mode = CheckMode)
+
+GET         /:srn/delete-draft-report                     controllers.DeleteDraftReportController.onPageLoad(srn: Srn)
+POST        /:srn/delete-draft-report                     controllers.DeleteDraftReportController.onSubmit(srn: Srn)

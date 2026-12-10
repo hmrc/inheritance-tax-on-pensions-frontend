@@ -106,6 +106,54 @@ class InheritanceTaxOnPensionsConnectorSpec extends SpecBase {
     }
   }
 
+  "deleteUserAnswers" - {
+
+    "must successfully delete user answers" in new SetUp {
+      val expectedResponse = HttpResponse(204, "")
+      val mockUrl = s"http://inheritance-tax-on-pensions/user-answers/$id"
+
+      when(mockConfig.deleteUserAnswersUrl(any())).thenReturn(mockUrl)
+
+      when(requestBuilder.execute[Either[UpstreamErrorResponse, HttpResponse]](using any(), any()))
+        .thenReturn(Future.successful(Right(expectedResponse)))
+
+      when(requestBuilder.transform(any()))
+        .thenReturn(requestBuilder)
+
+      when(connector.httpClient.delete(any())(using any())).thenReturn(requestBuilder)
+
+      whenReady(
+        connector.deleteUserAnswers(id, schemeAdministratorOrPractitionerName, schemeName, srnVal, role)
+      ) {
+        _ mustBe Right(expectedResponse)
+      }
+
+      verify(connector.httpClient).delete(eqTo(url"$mockUrl"))(using any())
+      verify(requestBuilder).transform(any())
+    }
+
+    "must return error when the delete fails" in new SetUp {
+      val errorResponse = UpstreamErrorResponse("Delete failed", INTERNAL_SERVER_ERROR)
+      val mockUrl = s"http://inheritance-tax-on-pensions/user-answers/$id"
+
+      when(mockConfig.deleteUserAnswersUrl(any())).thenReturn(mockUrl)
+
+      when(requestBuilder.execute[Either[UpstreamErrorResponse, HttpResponse]](using any(), any()))
+        .thenReturn(Future.successful(Left(errorResponse)))
+
+      when(requestBuilder.transform(any()))
+        .thenReturn(requestBuilder)
+
+      when(connector.httpClient.delete(any())(using any())).thenReturn(requestBuilder)
+
+      whenReady(
+        connector.deleteUserAnswers(id, schemeAdministratorOrPractitionerName, schemeName, srnVal, role)
+      ) {
+        _ mustBe Left(errorResponse)
+      }
+    }
+  }
+
   "submitReport" - {
 
     "must successfully submit report" in new SetUp {
