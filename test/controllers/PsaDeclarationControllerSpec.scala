@@ -109,5 +109,26 @@ class PsaDeclarationControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
       }
     }
+
+    "must redirect to DuplicateSubmissionErrorController when submission is a duplicate" in {
+      val mockReportSubmissionService = mock[ReportSubmissionService]
+      val errorResponse =
+        UpstreamErrorResponse("The request was received but could not be processed due to a duplicate submission", 422)
+      when(mockReportSubmissionService.submitReport(any())(using any(), any()))
+        .thenReturn(Future.successful(Left(errorResponse)))
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(bind[ReportSubmissionService].toInstance(mockReportSubmissionService))
+        .build()
+
+      running(application) {
+        val request = FakeRequest(POST, psaDeclarationRoute)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DuplicateSubmissionErrorController.onPageLoad(srn).url
+      }
+    }
   }
 }

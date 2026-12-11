@@ -534,3 +534,10 @@ representativeType.fullName.01 = prospective personal representative (PPR)
 deleteDraftReport.title = Are you sure you want to delete the draft report for the deceased
 deleteDraftReport.heading = Are you sure you want to delete the draft report for {0}?
 deleteDraftReport.error.required = Select Yes or No
+
+duplicateSubmissionError.startAgain.title = Sorry, there is a problem during submission
+duplicateSubmissionError.startAgain.heading = Sorry, there was a problem during submission
+duplicateSubmissionError.startAgain.guidance = Try using the service again in a few minutes.
+duplicateSubmissionError.startAgain.answersSaved = Your answers might of been submitted or will have been saved and be available for 30 days.
+duplicateSubmissionError.startAgain.reportProblem.prefix = You can also
+duplicateSubmissionError.startAgain.reportProblem.link = report an ongoing problem with this service
