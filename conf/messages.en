@@ -534,3 +534,6 @@ representativeType.fullName.01 = prospective personal representative (PPR)
 deleteDraftReport.title = Are you sure you want to delete the draft report for the deceased
 deleteDraftReport.heading = Are you sure you want to delete the draft report for {0}?
 deleteDraftReport.error.required = Select Yes or No
+
+changeBeneficiaryDetails.title = Change beneficiary's details
+changeBeneficiaryDetails.heading = Change {0}'''s details
