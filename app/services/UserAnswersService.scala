@@ -18,7 +18,7 @@ package services
 
 import com.google.inject.Inject
 import connectors.InheritanceTaxOnPensionsConnector
-import uk.gov.hmrc.http.{HeaderCarrier, UpstreamErrorResponse}
+import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import models.UserAnswers
 import models.requests.AllowedAccessRequest
 
@@ -43,6 +43,17 @@ class UserAnswersService @Inject() (inheritanceTaxOnPensionsConnector: Inheritan
   )(implicit hc: HeaderCarrier, request: AllowedAccessRequest[?]): Future[Either[UpstreamErrorResponse, UserAnswers]] =
     inheritanceTaxOnPensionsConnector.setUserAnswers(
       userAnswers,
+      schemeAdministratorOrPractitionerName,
+      schemeName,
+      srnVal,
+      role
+    )
+
+  def delete(
+    id: String
+  )(implicit hc: HeaderCarrier, request: AllowedAccessRequest[?]): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+    inheritanceTaxOnPensionsConnector.deleteUserAnswers(
+      id,
       schemeAdministratorOrPractitionerName,
       schemeName,
       srnVal,

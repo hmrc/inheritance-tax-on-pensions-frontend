@@ -36,7 +36,7 @@
 
 @layout(pageTitle = title(form, messages("changePrAddress.title"))) {
 
-    @formHelper(action = routes.ChangePrAddressController.onSubmit(srn, journeyRole)) {
+    @formHelper(action = routes.ChangePrAddressController.onSubmit(srn, journeyRole), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))

@@ -38,6 +38,7 @@ class InheritanceTaxReferenceController @Inject() (
   allowAccess: AllowAccessActionWithSessionCacheProvider,
   getData: DataRetrievalAction,
   requireData: DataRequiredAction,
+  createData: DataCreationAction,
   formProvider: InheritanceTaxReferenceFormProvider,
   val controllerComponents: MessagesControllerComponents,
   userAnswersService: UserAnswersService,
@@ -49,11 +50,17 @@ class InheritanceTaxReferenceController @Inject() (
 
   val form: Form[String] = formProvider()
 
+  private def dataAction(mode: Mode) =
+    mode match {
+      case NormalMode => createData
+      case CheckMode => requireData
+    }
+
   def onPageLoad(srn: Srn, mode: Mode): Action[AnyContent] =
     identify
       .andThen(allowAccess(srn))
       .andThen(getData)
-      .andThen(requireData) { implicit request =>
+      .andThen(dataAction(mode)) { implicit request =>
         request.userAnswers.get(InheritanceTaxReferencePage) match {
           case Some(input) => Ok(view(form.fill(input), srn, mode))
           case _ => Ok(view(form, srn, mode))
@@ -64,7 +71,7 @@ class InheritanceTaxReferenceController @Inject() (
     identify
       .andThen(allowAccess(srn))
       .andThen(getData)
-      .andThen(requireData)
+      .andThen(dataAction(mode))
       .async { implicit request =>
         form
           .bindFromRequest()

@@ -171,6 +171,36 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
       }
     }
 
+    "must redirect to DuplicateSubmissionErrorController when submission is a duplicate" in {
+      val mockReportSubmissionService = mock[ReportSubmissionService]
+      val errorResponse =
+        UpstreamErrorResponse("The request was received but could not be processed due to a duplicate submission", 422)
+      when(mockReportSubmissionService.submitReport(any())(using any(), any()))
+        .thenReturn(Future.successful(Left(errorResponse)))
+
+      val mockUserAnswersService = mock[UserAnswersService]
+      val answers = emptyUserAnswers.set(PspDeclarationPsaIdPage, testPsaId).success.value
+      when(mockUserAnswersService.set(any())(using any(), any())).thenReturn(Future.successful(Right(answers)))
+
+      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
+        .overrides(
+          bind[ReportSubmissionService].toInstance(mockReportSubmissionService),
+          bind[UserAnswersService].toInstance(mockUserAnswersService)
+        )
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, pspDeclarationRoute)
+            .withFormUrlEncodedBody(("value", testPsaId))
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DuplicateSubmissionErrorController.onPageLoad(srn).url
+      }
+    }
+
     "must return a Bad Request and errors when invalid data is submitted" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()

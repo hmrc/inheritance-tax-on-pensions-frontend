@@ -19,7 +19,6 @@ package controllers.actions
 import services.{LockService, UserAnswersService}
 import play.api.mvc.ActionTransformer
 import play.api.Logging
-import models.UserAnswers
 import play.api.http.Status.NOT_FOUND
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
@@ -54,8 +53,8 @@ class DataRetrievalActionImpl @Inject() (
       .map {
         case Right(ua) => OptionalDataRequest(request, Some(ua))
         case Left(ex) if ex.statusCode == NOT_FOUND =>
-          logger.info("[DataRetrievalActionImpl][transform] - No user answers found - creating new user answers")
-          OptionalDataRequest(request, Some(UserAnswers(cacheKey, srn, uuid)))
+          logger.info("[DataRetrievalActionImpl][transform] - No user answers found")
+          OptionalDataRequest(request, None)
         case Left(ex) =>
           logger.warn("[DataRetrievalActionImpl][transform] - Data retrieval failed with upstream error response: ", ex)
           OptionalDataRequest(request, None)

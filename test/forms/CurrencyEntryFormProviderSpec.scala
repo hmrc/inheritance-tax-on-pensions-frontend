@@ -34,6 +34,7 @@ class CurrencyEntryFormProviderSpec extends AnyFreeSpec with Matchers {
         "1,234.56" -> "1234.56",
         "\u00a31,234.56" -> "1234.56",
         " 1234.50 " -> "1234.50",
+        "1   234.50" -> "1234.50",
         "999999999.99" -> "999999999.99"
       ).foreach { case (input, expected) =>
         withClue(s"input=$input: ") {

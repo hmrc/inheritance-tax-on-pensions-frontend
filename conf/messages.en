@@ -316,7 +316,8 @@ checkYourAnswers.beneficiary.details.card.remove.hidden = {0}
 
 continueAddingDetails.title = Continue adding report details
 continueAddingDetails.heading = Continue adding report details
-continueAddingDetails.hint = Your previous answers have been saved.
+continueAddingDetails.hint = This report is in progress. Your previous answers have been saved.
+continueAddingDetails.deleteThisReport = Delete report
 
 psaDeclaration.title = Declaration
 psaDeclaration.heading = Declaration
@@ -535,3 +536,13 @@ paidConfirmation.heading = Inheritance Tax paid
 paidConfirmation.payment.details = Payment details
 paidConfirmation.payment.details.description = You submitted your report on {0} and paid the Inheritance Tax to HMRC.
 paidConfirmation.progress.guidance = check the progress of your reports on the
+deleteDraftReport.title = Are you sure you want to delete the draft report for the deceased
+deleteDraftReport.heading = Are you sure you want to delete the draft report for {0}?
+deleteDraftReport.error.required = Select Yes or No
+
+duplicateSubmissionError.startAgain.title = Sorry, there is a problem during submission
+duplicateSubmissionError.startAgain.heading = Sorry, there was a problem during submission
+duplicateSubmissionError.startAgain.guidance = Try using the service again in a few minutes.
+duplicateSubmissionError.startAgain.answersSaved = Your answers might of been submitted or will have been saved and be available for 30 days.
+duplicateSubmissionError.startAgain.reportProblem.prefix = You can also
+duplicateSubmissionError.startAgain.reportProblem.link = report an ongoing problem with this service
