@@ -55,11 +55,10 @@ class NoNinoReasonFormProviderSpec extends StringFieldBehaviours with Regex with
       result.value mustBe Some("Isn't an adult")
     }
 
-    "must normalise carriage returns and newlines" in {
+    "must NOT normalise carriage returns and newlines" in {
       val result = form.bind(Map(fieldName -> "abc\rabc\nabc"))
 
-      result.errors mustBe empty
-      result.value mustBe Some("abc abc abc")
+      result.errors must not be empty
     }
 
     Seq(

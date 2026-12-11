@@ -62,11 +62,10 @@ class BeneficiaryTrustNameFormProviderSpec extends SpecBase with Regex {
       result.value mustBe Some("This is a trust")
     }
 
-    "must normalise carriage returns and newlines" in {
+    "must NOT normalise carriage returns and newlines" in {
       val result = form.bind(Map("value" -> "This\r is a\ntrust"))
 
-      result.errors mustBe empty
-      result.value mustBe Some("This is a trust")
+      result.errors must not be empty
     }
 
     Seq(

@@ -61,11 +61,10 @@ class OrganisationNameFormProviderSpec extends StringFieldBehaviours with Regex 
       result.value mustBe Some("Org & Son Ltd. (and so)")
     }
 
-    "must normalise carriage returns and newlines" in {
+    "must NOT normalise carriage returns and newlines" in {
       val result = form.bind(Map("value" -> "Org\r& Son\nLtd."))
 
-      result.errors mustBe empty
-      result.value mustBe Some("Org & Son Ltd.")
+      result.errors must not be empty
     }
 
     Seq(

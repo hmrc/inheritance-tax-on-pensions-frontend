@@ -30,7 +30,7 @@
 
 @layout(pageTitle = title(form, messages("noNinoReason.title"))) {
 
-    @formHelper(action = routes.NoNinoReasonController.onSubmit(srn, mode)) {
+    @formHelper(action = routes.NoNinoReasonController.onSubmit(srn, mode), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))

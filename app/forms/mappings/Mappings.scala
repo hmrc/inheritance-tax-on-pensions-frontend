@@ -32,7 +32,7 @@ trait Mappings extends Formatters with Constraints with Regex {
     of(using stringFormatter(errorKey, args))
 
   protected def normaliseWhitespace(input: String): String =
-    input.trim.replaceAll("\\s+", " ")
+    input.trim.replaceAll("  +", " ")
 
   protected def nino(
     requiredKey: String,
