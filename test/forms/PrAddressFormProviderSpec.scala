@@ -56,7 +56,7 @@ class PrAddressFormProviderSpec extends AnyFreeSpec with Matchers with Regex {
     }
     "must bind valid data, trim the fields and retain the existing Non-GB country" in {
       val result = formNonGb.bind(
-        validData.updated("addressLine1", "  Line 1  ").updated("addressLine4", "  Town  ")
+        validData.updated("addressLine1", "  Line    1  ").updated("addressLine4", "  Town  ")
       )
 
       result.errors mustBe empty
@@ -167,7 +167,8 @@ class PrAddressFormProviderSpec extends AnyFreeSpec with Matchers with Regex {
       "ab121ba",
       "FX11XX",
       "W12DN",
-      "DE128HJ"
+      "DE128HJ",
+      "   AB1    1BA    "
     ).foreach { postcode =>
       s"must accept valid UK postcode $postcode" in {
         val result = form.bind(validData.updated("postCode", postcode))

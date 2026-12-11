@@ -41,7 +41,7 @@ class BeneficiaryAddressFormProvider @Inject() extends Mappings with Regex {
     Form(
       mapping(
         "addressLine1" -> text("changePrAddress.error.addressLine1.required")
-          .transform[String](_.trim, identity)
+          .transform[String](normaliseWhitespace, identity)
           .verifying(
             firstError(
               nonBlank("changePrAddress.error.addressLine1.required"),
@@ -58,7 +58,7 @@ class BeneficiaryAddressFormProvider @Inject() extends Mappings with Regex {
           "changePrAddress.error.addressLine3.length"
         ),
         "addressLine4" -> text("changePrAddress.error.addressLine4.required")
-          .transform[String](_.trim, identity)
+          .transform[String](normaliseWhitespace, identity)
           .verifying(
             firstError(
               nonBlank("changePrAddress.error.addressLine4.required"),
@@ -98,6 +98,7 @@ class BeneficiaryAddressFormProvider @Inject() extends Mappings with Regex {
 
   private def optionalAddressField(invalidKey: String, lengthKey: String): Mapping[Option[String]] =
     of(using optionalStringFormatter)
+      .transform[Option[String]](normaliseWhitespace, identity)
       .verifying(
         firstError(
           optionalConstraint(regexp(addressLineRegex, invalidKey)),
@@ -107,7 +108,7 @@ class BeneficiaryAddressFormProvider @Inject() extends Mappings with Regex {
 
   private def optionalUkPostcode(invalidKey: String, lengthKey: String): Mapping[Option[String]] =
     of(using optionalStringFormatter)
-      .transform(_.map(_.toUpperCase()), identity)
+      .transform(_.map(_.trim.replaceAll("  +", " ").toUpperCase()), identity)
       .verifying(
         firstError(
           optionalConstraint(regexp(ukPostcodeEtmpsRegularExpr, invalidKey)),

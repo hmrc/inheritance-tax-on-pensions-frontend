@@ -34,6 +34,9 @@ trait Mappings extends Formatters with Constraints with Regex {
   protected def normaliseWhitespace(input: String): String =
     input.trim.replaceAll("  +", " ")
 
+  protected def normaliseWhitespace(input: Option[String]): Option[String] =
+    input.map(_.trim.replaceAll("  +", " "))
+
   protected def nino(
     requiredKey: String,
     invalidKey: String,
