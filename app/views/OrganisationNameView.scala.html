@@ -30,7 +30,7 @@
 
 @layout(pageTitle = title(form, messages("organisationName.title"))) {
 
-    @formHelper(action = routes.OrganisationNameController.onSubmit(srn, mode)) {
+    @formHelper(action = routes.OrganisationNameController.onSubmit(srn, mode), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
