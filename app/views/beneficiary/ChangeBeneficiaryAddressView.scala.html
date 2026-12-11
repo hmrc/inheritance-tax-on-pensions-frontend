@@ -36,7 +36,7 @@
 
 @layout(pageTitle = title(form, messages("changeBeneficiaryAddress.title"))) {
 
-    @formHelper(action = controllers.beneficiary.routes.ChangeBeneficiaryAddressController.onSubmit(srn, index)) {
+    @formHelper(action = controllers.beneficiary.routes.ChangeBeneficiaryAddressController.onSubmit(srn, index), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))

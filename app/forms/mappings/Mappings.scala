@@ -31,6 +31,12 @@ trait Mappings extends Formatters with Constraints with Regex {
   protected def text(errorKey: String = "error.required", args: Seq[String] = Seq.empty): FieldMapping[String] =
     of(using stringFormatter(errorKey, args))
 
+  protected def normaliseWhitespace(input: String): String =
+    input.trim.replaceAll("  +", " ")
+
+  protected def normaliseWhitespace(input: Option[String]): Option[String] =
+    input.map(_.trim.replaceAll("  +", " "))
+
   protected def nino(
     requiredKey: String,
     invalidKey: String,
@@ -49,7 +55,7 @@ trait Mappings extends Formatters with Constraints with Regex {
     args: Seq[String] = Seq.empty
   ): Mapping[String] =
     text(requiredKey, args)
-      .transform[String](_.trim, identity)
+      .transform[String](normaliseWhitespace, identity)
       .verifying(maxLength(maximum, maxLengthKey))
       .verifying(regexp(regex, invalidKey))
 

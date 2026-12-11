@@ -36,7 +36,7 @@
 
 @layout(pageTitle = title(form, messages("pspDeclaration.title"))) {
 
-    @formHelper(action = routes.PspDeclarationController.onSubmit(srn)) {
+    @formHelper(action = routes.PspDeclarationController.onSubmit(srn), Symbol("autoComplete") -> "off") {
 
         @caption(
             id = "psp-declaration-caption",

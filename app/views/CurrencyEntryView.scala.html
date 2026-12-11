@@ -29,7 +29,7 @@
 @(form: Form[BigDecimal], page: CurrencyEntryPageViewModel)(implicit request: Request[?], messages: Messages)
 
 @layout(pageTitle = title(form, page.title)) {
-    @formHelper(action = page.submitAction) {
+    @formHelper(action = page.submitAction, Symbol("autoComplete") -> "off") {
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
         }

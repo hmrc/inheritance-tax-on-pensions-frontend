@@ -26,7 +26,7 @@ class OrganisationNameFormProvider @Inject() extends Mappings {
   def apply(): Form[String] =
     Form(
       "value" -> text("organisationName.error.required")
-        .transform[String](_.trim, identity)
+        .transform[String](normaliseWhitespace, identity)
         .verifying(
           firstError(
             nonBlank("organisationName.error.required"),

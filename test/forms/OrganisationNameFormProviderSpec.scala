@@ -54,12 +54,23 @@ class OrganisationNameFormProviderSpec extends StringFieldBehaviours with Regex 
       )
     )
 
+    "must trim whitespace" in {
+      val result = form.bind(Map("value" -> " Org    & Son Ltd. (and so) "))
+
+      result.errors mustBe empty
+      result.value mustBe Some("Org & Son Ltd. (and so)")
+    }
+
+    "must NOT normalise carriage returns and newlines" in {
+      val result = form.bind(Map("value" -> "Org\r& Son\nLtd."))
+
+      result.errors must not be empty
+    }
+
     Seq(
       "%" -> "percent sign",
       "$" -> "dollar sign",
       "£" -> "pound sign",
-      "a\rb" -> "carriage return",
-      "a\nb" -> "newline",
       "\"" -> "quote"
     ).foreach { case (invalidCharacter, description) =>
       s"must reject a $description" in {
