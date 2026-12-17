@@ -33,7 +33,7 @@ class ViewPaidSubmissionReportController @Inject() (
   override val messagesApi: MessagesApi,
   identify: IdentifierAction,
   allowAccess: AllowAccessActionWithSessionCacheProvider,
-  getData: DataRetrievalAction,
+  getPaidData: PaidDataRetrievalAction,
   requireData: DataRequiredAction,
   val controllerComponents: MessagesControllerComponents,
   view: ViewPaidSubmissionReportView,
@@ -60,7 +60,7 @@ class ViewPaidSubmissionReportController @Inject() (
     }
 
   def onPageLoad(srn: Srn): Action[AnyContent] =
-    identify.andThen(allowAccess(srn)).andThen(getData).andThen(requireData) { implicit request =>
+    identify.andThen(allowAccess(srn)).andThen(getPaidData).andThen(requireData) { implicit request =>
       val checkYourAnswersSummaryLists =
         buildSummaryLists(request.userAnswers, srn, countryService.nameForCode, messagesApi).asReadOnly
 

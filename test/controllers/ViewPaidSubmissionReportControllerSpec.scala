@@ -22,6 +22,7 @@ import org.jsoup.Jsoup
 import pages.WhoRepresentsEstatePage
 import play.api.inject.bind
 import base.SpecBase
+import play.api.libs.json.Json
 import uk.gov.hmrc.http.{HttpResponse, UpstreamErrorResponse}
 import models.RepresentativeType
 import org.mockito.ArgumentMatchers.any
@@ -35,12 +36,22 @@ class ViewPaidSubmissionReportControllerSpec extends SpecBase {
   private def onPageLoadUrl = routes.ViewPaidSubmissionReportController.onPageLoad(srn).url
   private def onViewPaidUrl =
     routes.ViewPaidSubmissionReportController.onViewPaid(srn, testFormBundleNumber).url
+  private def paidUserAnswers = prIndividualUserAnswers.copy(
+    data = prIndividualUserAnswers.data ++ Json.obj(
+      "ihtPaid" -> true
+    )
+  )
+  private def unpaidUserAnswers = prIndividualUserAnswers.copy(
+    data = prIndividualUserAnswers.data ++ Json.obj(
+      "ihtPaid" -> false
+    )
+  )
 
   "ViewPaidSubmissionReportController" - {
     Seq(true, false).foreach { isPsa =>
       s"must return OK and render the report in read-only mode for isPsa=$isPsa" in {
         val application =
-          applicationBuilder(userAnswers = Some(prIndividualUserAnswers), isPsa = isPsa, usesSession = true).build()
+          applicationBuilder(userAnswers = Some(paidUserAnswers), isPsa = isPsa, usesSession = true).build()
         running(application) {
           val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
           status(result) mustBe OK
@@ -59,7 +70,7 @@ class ViewPaidSubmissionReportControllerSpec extends SpecBase {
       ).foreach { case (representativeType, shortName) =>
         s"must display the report answers in the CYA layout for $shortName and isPsa=$isPsa" in {
 
-          val userAnswers = prIndividualUserAnswers
+          val userAnswers = paidUserAnswers
             .set(WhoRepresentsEstatePage, representativeType)
             .get
 
@@ -95,7 +106,7 @@ class ViewPaidSubmissionReportControllerSpec extends SpecBase {
 
       s"must not render any change or remove links for isPsa=$isPsa" in {
         val application =
-          applicationBuilder(userAnswers = Some(prIndividualUserAnswers), isPsa = isPsa, usesSession = true).build()
+          applicationBuilder(userAnswers = Some(paidUserAnswers), isPsa = isPsa, usesSession = true).build()
         running(application) {
           val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
           status(result) mustBe OK
@@ -110,7 +121,7 @@ class ViewPaidSubmissionReportControllerSpec extends SpecBase {
 
       s"must include contact HMRC and return to overview links for isPsa=$isPsa" in {
         val application =
-          applicationBuilder(userAnswers = Some(prIndividualUserAnswers), isPsa = isPsa, usesSession = true).build()
+          applicationBuilder(userAnswers = Some(paidUserAnswers), isPsa = isPsa, usesSession = true).build()
         running(application) {
           val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
           status(result) mustBe OK
@@ -131,6 +142,15 @@ class ViewPaidSubmissionReportControllerSpec extends SpecBase {
 
     "must redirect to journey recovery when user answers are missing" in {
       val application = applicationBuilder(userAnswers = None, usesSession = true).build()
+      running(application) {
+        val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must redirect to journey recovery when user answers are not paid" in {
+      val application = applicationBuilder(userAnswers = Some(unpaidUserAnswers), usesSession = true).build()
       running(application) {
         val result = route(application, FakeRequest(GET, onPageLoadUrl)).value
         status(result) mustBe SEE_OTHER

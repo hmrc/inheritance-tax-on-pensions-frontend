@@ -51,10 +51,10 @@ class DataRetrievalActionImpl @Inject() (
     userAnswersService
       .fetch(cacheKey)(using headerCarrier, request)
       .map {
-        case Right(ua) if ((ua.data \ "ihtPaid").as[Boolean]) =>
-          logger.info("[DataRetrievalActionImpl][transform] - Paid user answers found")
+        case Right(ua) if (ua.data \ "ihtPaid").asOpt[Boolean].getOrElse(false) =>
+          logger.info("[DataRetrievalActionImpl][transform] - Unexpected paid user answers found")
           OptionalDataRequest(request, None)
-        case Right(ua) if !(ua.data \ "ihtPaid").as[Boolean] => OptionalDataRequest(request, Some(ua))
+        case Right(ua) => OptionalDataRequest(request, Some(ua))
         case Left(ex) if ex.statusCode == NOT_FOUND =>
           logger.info("[DataRetrievalActionImpl][transform] - No user answers found")
           OptionalDataRequest(request, None)

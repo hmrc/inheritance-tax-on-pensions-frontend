@@ -48,7 +48,7 @@ class DeleteDraftReportControllerSpec extends SpecBase {
     deleteResult: Either[UpstreamErrorResponse, HttpResponse]
   ): UserAnswersService = {
     val service = mock[UserAnswersService]
-    when(service.delete(any())(any(), any())).thenReturn(Future.successful(deleteResult))
+    when(service.delete(any())(using any(), any())).thenReturn(Future.successful(deleteResult))
     service
   }
 
@@ -67,7 +67,7 @@ class DeleteDraftReportControllerSpec extends SpecBase {
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual
-          view(form, srn, individualName.displayFullNameAndTitle)(request, messages(application)).toString
+          view(form, srn, individualName.displayFullNameAndTitle)(using request, messages(application)).toString
       }
     }
 
@@ -117,7 +117,7 @@ class DeleteDraftReportControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.SubmissionListController.onPageLoad(srn).url
-        verify(service, times(1)).delete(any())(any(), any())
+        verify(service, times(1)).delete(any())(using any(), any())
       }
     }
 
@@ -139,7 +139,7 @@ class DeleteDraftReportControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
-        verify(service, times(1)).delete(any())(any(), any())
+        verify(service, times(1)).delete(any())(using any(), any())
       }
     }
 
@@ -161,7 +161,7 @@ class DeleteDraftReportControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.CheckYourAnswersController.onPageLoadContinueMode(srn).url
-        verify(service, never()).delete(any())(any(), any())
+        verify(service, never()).delete(any())(using any(), any())
       }
     }
 
@@ -182,7 +182,7 @@ class DeleteDraftReportControllerSpec extends SpecBase {
 
         status(result) mustEqual BAD_REQUEST
         contentAsString(result) mustEqual
-          view(boundForm, srn, individualName.displayFullNameAndTitle)(request, messages(application)).toString
+          view(boundForm, srn, individualName.displayFullNameAndTitle)(using request, messages(application)).toString
       }
     }
 
