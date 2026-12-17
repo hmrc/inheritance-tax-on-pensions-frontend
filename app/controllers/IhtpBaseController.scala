@@ -20,6 +20,7 @@ import play.api.mvc.Result
 import models.SchemeId.Srn
 import play.api.Logging
 import models.UserAnswers
+import models.requests.AllowedAccessRequest
 import play.api.i18n.I18nSupport
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendBaseController
 
@@ -44,4 +45,13 @@ abstract class IhtpBaseController extends FrontendBaseController with I18nSuppor
   def calculateNeedToPay(userAnswers: UserAnswers): String =
     "1,000.000.000.21" // TODO calculate from totals after IHTP-665
 
+  def loggedInUserNameOrBlank(implicit request: AllowedAccessRequest[?]): String =
+    request.minimalDetails.individualDetails match {
+      case Some(individual) => individual.fullName
+      case None =>
+        request.minimalDetails.organisationName match {
+          case Some(orgName) => orgName
+          case None => ""
+        }
+    }
 }

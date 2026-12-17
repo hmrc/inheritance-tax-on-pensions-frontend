@@ -133,6 +133,17 @@ class FrontendAppConfig @Inject() (configuration: Configuration) {
   val addressLookupFrontendBaseUrl: String =
     configuration.get[Service]("microservice.services.addressLookupFrontend").baseUrl
 
+  private val emailService: Service =
+    configuration.get[Service]("microservice.services.email")
+
+  val emailApiUrl: String = emailService.baseUrl
+
+  val emailSendForce: Boolean =
+    configuration.getOptional[Boolean]("email.force").getOrElse(false)
+
+  val reportSubmissionTemplateId: String =
+    configuration.get[String]("email.reportSubmissionTemplateId")
+
   def addressLookupContinueUrl(srn: Srn, mode: Mode, journeyRole: JourneyRole): String =
     s"$host${routes.AddressLookupContinueController.continue(srn, mode, journeyRole).url}"
 
