@@ -21,6 +21,7 @@ import services.{LockService, UserAnswersService}
 import org.mockito.Mockito._
 import play.api.mvc.AnyContentAsEmpty
 import base.SpecBase
+import play.api.libs.json.Json
 import models.UserAnswers
 import models.requests.{AllowedAccessRequest, OptionalDataRequest}
 import org.scalatestplus.mockito.MockitoSugar
@@ -72,6 +73,32 @@ class DataRetrievalActionSpec extends SpecBase with MockitoSugar {
         val result = action.callTransform(request).futureValue
 
         result.userAnswers mustBe defined
+      }
+    }
+
+    "when there ihtpPaid is true" - {
+
+      val userAnswersService: UserAnswersService = mock[UserAnswersService]
+      when(userAnswersService.fetch(any())(using any(), any()))
+        .thenReturn(
+          Future(
+            Right(
+              UserAnswers(
+                id = "id",
+                srn = srnGen.sample.value.toString,
+                uuid = testUuid,
+                data = Json.obj(
+                  "ihtPaid" -> true
+                )
+              )
+            )
+          )
+        )
+      val action = new Harness(userAnswersService)
+
+      "must set userAnswers to None in the request" in {
+        val result = action.callTransform(request).futureValue
+        result.userAnswers mustBe None
       }
     }
 
