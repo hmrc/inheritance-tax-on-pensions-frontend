@@ -18,8 +18,8 @@ package controllers
 
 import play.api.test.FakeRequest
 import services.{LockService, ReportSubmissionService, UserAnswersService}
+import connectors.{EmailConnector, EmailSent}
 import pages.{PaymentNoticeDatePage, PspDeclarationPsaIdPage}
-import play.api.inject.bind
 import views.html.PspDeclarationView
 import base.SpecBase
 import models.{IhtResponse, IhtpReportSubmissionResponse, SuccessResponse}
@@ -28,6 +28,8 @@ import org.scalatestplus.mockito.MockitoSugar
 import org.mockito.ArgumentMatchers.{any, eq => eqTo}
 import play.api.test.Helpers._
 import org.mockito.Mockito._
+import play.api.inject.bind
+import config.FrontendAppConfig
 import forms.PspDeclarationFormProvider
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
@@ -58,6 +60,11 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must redirect to ConfirmationController when submission is successful" in {
+      val mockEmailConnector = mock[EmailConnector]
+
+      when(mockEmailConnector.sendEmail(any(), any(), any())(using any()))
+        .thenReturn(Future.successful(EmailSent))
+
       val mockReportSubmissionService = mock[ReportSubmissionService]
       val response = IhtpReportSubmissionResponse(
         SuccessResponse(IhtResponse("formBundle", "paymentRef", testProcessingDate))
@@ -83,7 +90,8 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
       )
         .overrides(
           bind[ReportSubmissionService].toInstance(mockReportSubmissionService),
-          bind[UserAnswersService].toInstance(mockUserAnswersService)
+          bind[UserAnswersService].toInstance(mockUserAnswersService),
+          bind[EmailConnector].toInstance(mockEmailConnector)
         )
         .build()
 
@@ -98,11 +106,23 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual routes.ConfirmationController.onPageLoad(srn).url
         verify(mockUserAnswersService).set(any())(using any(), any())
         verify(mockLockService).releaseLock(eqTo(s"${srn.value}-$testUuid"), eqTo("id"))
+        verify(mockEmailConnector, times(1))
+          .sendEmail(
+            eqTo(defaultMinimalDetails.email.decryptedValue),
+            eqTo(application.injector.instanceOf[FrontendAppConfig].reportSubmissionTemplateId),
+            eqTo(
+              Map(
+                "userName" -> defaultMinimalDetails.individualDetails.get.fullName,
+                "paymentReference" -> "paymentRef"
+              )
+            )
+          )(using any())
       }
     }
 
     "must redirect to JourneyRecoveryController when saving authorising psaId fails" in {
       val mockReportSubmissionService = mock[ReportSubmissionService]
+      val mockEmailConnector = mock[EmailConnector]
       val response = IhtpReportSubmissionResponse(
         SuccessResponse(IhtResponse("formBundle", "paymentRef", testProcessingDate))
       )
@@ -124,7 +144,8 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
       )
         .overrides(
           bind[ReportSubmissionService].toInstance(mockReportSubmissionService),
-          bind[UserAnswersService].toInstance(mockUserAnswersService)
+          bind[UserAnswersService].toInstance(mockUserAnswersService),
+          bind[EmailConnector].toInstance(mockEmailConnector)
         )
         .build()
 
@@ -139,11 +160,13 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
         verify(mockUserAnswersService).set(any())(using any(), any())
         verifyNoInteractions(mockReportSubmissionService)
+        verify(mockEmailConnector, never()).sendEmail(any(), any(), any())(using any())
       }
     }
 
     "must redirect to JourneyRecoveryController when submission fails" in {
       val mockReportSubmissionService = mock[ReportSubmissionService]
+      val mockEmailConnector = mock[EmailConnector]
       val errorResponse = UpstreamErrorResponse("Submission failed", 500)
       when(mockReportSubmissionService.submitReport(any())(using any(), any()))
         .thenReturn(Future.successful(Left(errorResponse)))
@@ -155,7 +178,8 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
         .overrides(
           bind[ReportSubmissionService].toInstance(mockReportSubmissionService),
-          bind[UserAnswersService].toInstance(mockUserAnswersService)
+          bind[UserAnswersService].toInstance(mockUserAnswersService),
+          bind[EmailConnector].toInstance(mockEmailConnector)
         )
         .build()
 
@@ -168,11 +192,13 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
+        verify(mockEmailConnector, never()).sendEmail(any(), any(), any())(using any())
       }
     }
 
     "must redirect to DuplicateSubmissionErrorController when submission is a duplicate" in {
       val mockReportSubmissionService = mock[ReportSubmissionService]
+      val mockEmailConnector = mock[EmailConnector]
       val errorResponse =
         UpstreamErrorResponse("The request was received but could not be processed due to a duplicate submission", 422)
       when(mockReportSubmissionService.submitReport(any())(using any(), any()))
@@ -185,7 +211,8 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers))
         .overrides(
           bind[ReportSubmissionService].toInstance(mockReportSubmissionService),
-          bind[UserAnswersService].toInstance(mockUserAnswersService)
+          bind[UserAnswersService].toInstance(mockUserAnswersService),
+          bind[EmailConnector].toInstance(mockEmailConnector)
         )
         .build()
 
@@ -198,6 +225,7 @@ class PspDeclarationControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual routes.DuplicateSubmissionErrorController.onPageLoad(srn).url
+        verify(mockEmailConnector, never()).sendEmail(any(), any(), any())(using any())
       }
     }
 
