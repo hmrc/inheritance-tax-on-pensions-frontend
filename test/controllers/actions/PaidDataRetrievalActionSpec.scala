@@ -80,14 +80,20 @@ class PaidDataRetrievalActionSpec extends SpecBase with MockitoSugar {
 
       val userAnswersService: UserAnswersService = mock[UserAnswersService]
       when(userAnswersService.fetch(any())(using any(), any()))
-        .thenReturn(Future(Right(UserAnswers(
-          id = "id",
-          srn = srnGen.sample.value.toString,
-          uuid = testUuid,
-          data = Json.obj(
-            "ihtPaid" -> false
+        .thenReturn(
+          Future(
+            Right(
+              UserAnswers(
+                id = "id",
+                srn = srnGen.sample.value.toString,
+                uuid = testUuid,
+                data = Json.obj(
+                  "ihtPaid" -> false
+                )
+              )
+            )
           )
-        ))))
+        )
       val action = new Harness(userAnswersService)
 
       "must set userAnswers to None in the request" in {

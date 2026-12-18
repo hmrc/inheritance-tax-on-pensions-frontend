@@ -51,14 +51,17 @@ class PaidDataRetrievalActionImpl @Inject() (
       .fetch(cacheKey)(using headerCarrier, request)
       .map {
         case Right(ua) if !(ua.data \ "ihtPaid").asOpt[Boolean].getOrElse(true) =>
-          logger.info("[PaidDataRetrievalActionImpl][transform] - Unexpected unpaid user answers found")
+          logger.warn("[PaidDataRetrievalActionImpl][transform] - Unexpected unpaid user answers found")
           OptionalDataRequest(request, None)
         case Right(ua) => OptionalDataRequest(request, Some(ua))
         case Left(ex) if ex.statusCode == NOT_FOUND =>
           logger.info("[PaidDataRetrievalActionImpl][transform] - No user answers found")
           OptionalDataRequest(request, None)
         case Left(ex) =>
-          logger.warn("[PaidDataRetrievalActionImpl][transform] - Data retrieval failed with upstream error response: ", ex)
+          logger.warn(
+            "[PaidDataRetrievalActionImpl][transform] - Data retrieval failed with upstream error response: ",
+            ex
+          )
           OptionalDataRequest(request, None)
       }
   }
