@@ -29,13 +29,24 @@
     govukButton: GovukButton
 )
 
-@(srn: Srn, deceasedDetailsSummaryList: SummaryList, prDetailsSummaryList: SummaryList, paymentNoticeDetailsSummaryList: SummaryList, beneficiaryList: List[SummaryList], continueRoute: Option[Call], submitBlocked: Boolean, schemeName: Option[String], representativeShortName: String)(implicit request: Request[?], messages: Messages)
+@(srn: Srn, deceasedDetailsSummaryList: SummaryList, prDetailsSummaryList: SummaryList, paymentNoticeDetailsSummaryList: SummaryList, beneficiaryList: List[SummaryList], continueRoute: Option[Call], submitBlocked: Boolean, schemeName: Option[String], representativeShortName: String, ihtPaymentReference: Option[String])(implicit request: Request[?], messages: Messages)
 
 @layout(pageTitle = titleNoForm(messages( if (continueRoute.isDefined) "continueAddingDetails.title" else "checkYourAnswers.title"))) {
 
     @formHelper(action = routes.CheckYourAnswersController.onSubmit(srn), Symbol("autoComplete") -> "off") {
 
         @pageHeading(messages( if (continueRoute.isDefined) "continueAddingDetails.heading" else "checkYourAnswers.heading"))
+
+        @if(ihtPaymentReference.isDefined) {
+            @paragraph(
+                content = HtmlContent(HtmlFormat.fill(Seq(
+                linkWithVisitedState(
+                    id = "return-to-overview",
+                    text = "View all versions of this report.",
+                    href = routes.ReportViewVersionController.onPageLoad(srn, ihtPaymentReference.get).url
+                )
+            ))))
+        }
 
         @if(continueRoute.isDefined) {
             <p class="govuk-body">

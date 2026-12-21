@@ -1,0 +1,84 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import components.{Caption, Link, PageHeading, Paragraph, SubHeading}
+@import config.Constants.Css
+@import models.IhtpOverviewReport
+@import models.SchemeId.Srn
+@import play.twirl.api.{Html, HtmlFormat}
+@import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
+@import viewmodels.SubmissionListPagination
+
+@this(
+    layout: templates.Layout,
+    formHelper: FormWithCSRF,
+    govukErrorSummary: GovukErrorSummary,
+    caption: Caption,
+    pageHeading: PageHeading,
+    subHeading: SubHeading,
+    paragraph: Paragraph,
+    link: Link,
+    reportVersionList: components.ReportVersionList
+)
+
+@(srn: Srn, schemeName: String, reports: Seq[IhtpOverviewReport], isActive: Boolean)(implicit request: Request[?], messages: Messages)
+
+@submissionLink = @{
+    link(
+        id   = "start-new-submission",
+        text = messages("submissionList.start.link"),
+        href = controllers.routes.WhatYouWillNeedController.onPageLoad(srn).url
+    )
+}
+
+@layout(
+    pageTitle    = messages("reportViewVersion.title"),
+    showBackLink = true,
+    fullWidth    = true
+) {
+
+    @formHelper(action = routes.SubmissionListController.onSubmitSearch(srn)) {
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            @caption("scheme-name-caption", schemeName, classes = Css.captionXLCssClass)
+
+            @pageHeading(messages("reportViewVersion.heading"), classes = Css.headingXLCssClass)
+        </div>
+    </div>
+
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+            @reportVersionList(srn, reports, isActive)
+
+            @if(isActive) {
+                @paragraph(HtmlContent(HtmlFormat.fill(Seq(link(
+                    id   = "return-to-active-reports",
+                    text = messages("reportViewVersion.returnToActiveReports.link", schemeName),
+                    href = controllers.routes.SubmissionListController.onPageLoad(srn).url
+                )))))
+            } else {
+                @paragraph(HtmlContent(HtmlFormat.fill(Seq(link(
+                    id   = "return-to-paid-reports",
+                    text = messages("reportViewVersion.returnToPaidReports.link", schemeName),
+                    href = controllers.routes.PaidReportsController.onPageLoad(srn).url
+                )))))
+            }
+        </div>
+    </div>
+
+    }
+}

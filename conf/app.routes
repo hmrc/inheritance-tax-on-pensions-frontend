@@ -203,3 +203,5 @@ POST        /:srn/delete-draft-report                     controllers.DeleteDraf
 GET         /:srn/change-beneficiary-details/$index<[1-2]?[0-9]>        controllers.beneficiary.ChangeBeneficiaryDetailsController.onPageLoad(srn: Srn, index: Int)
 GET         /:srn/continue-changing-beneficiary-details/$index<[1-2]?[0-9]>        controllers.beneficiary.ChangeBeneficiaryDetailsController.onPageLoadContinue(srn: Srn, index: Int)
 GET         /:srn/change-beneficiary-details      controllers.beneficiary.ChangeBeneficiaryDetailsController.onSubmit(srn: Srn)
+
+GET         /:srn/IHTP-report-view-versions/:ihtPaymentReference    controllers.ReportViewVersionController.onPageLoad(srn: Srn, ihtPaymentReference: String)

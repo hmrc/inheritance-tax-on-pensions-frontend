@@ -1,0 +1,75 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import components.{LinkWithHiddenText, Paragraph, SubHeading, SectionBreak}
+@import models.IhtpOverviewReport
+@import models.SchemeId.Srn
+@import uk.gov.hmrc.govukfrontend.views.Aliases.{HtmlContent, Text}
+@import utils.DateTimeFormats
+@import java.time.ZoneOffset
+
+@this(linkWithHiddenText: LinkWithHiddenText, paragraph: Paragraph, subHeading: SubHeading, sectionBreak: SectionBreak)
+
+@(srn: Srn, reports: Seq[IhtpOverviewReport], isActive: Boolean)(implicit messages: Messages)
+
+@tableCaptionId = @{ "paid-reports-table-caption" }
+
+@changePageUrl(ihtPaymentReference: Option[String], ihtVersion: String) = @{
+    (ihtPaymentReference, ihtVersion) match
+        case (None, _) => "#"
+        case (Some(ref), version) => s"${controllers.routes.SubmissionListController.onChange(srn, ref, version).url}"
+}
+
+@viewPaidPageUrl(fbNumber: Option[String]) = @{
+    fbNumber match
+        case None => "#"
+        case Some(fb) => s"${controllers.routes.ViewPaidSubmissionReportController.onViewPaid(srn, fb).url}"
+}
+
+@reportLink(report: IhtpOverviewReport) = @{
+    HtmlContent(linkWithHiddenText(
+        id                    = s"deceased-name-${report.fbNumber}",
+        text                  = messages(if(isActive) "reportVersionList.change" else "reportVersionList.view"),
+        href                  = if(isActive) viewPaidPageUrl(report.fbNumber) else changePageUrl(report.ihtPaymentReference, report.ihtVersion),
+        visuallyHiddenContent = messages("reportVersionList.hidden"),
+    ).toString)
+}
+
+<div class="ihtp-scrollable-pane" role="region" aria-labelledby="@tableCaptionId">
+    <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--m" id="@tableCaptionId">@messages("reportVersionList.caption")</caption>
+        <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header">@messages("reportVersionList.table.version")</th>
+                <th scope="col" class="govuk-table__header">@messages("reportVersionList.table.submissionDate")</th>
+                <th scope="col" class="govuk-table__header">@messages("reportVersionList.table.status")</th>
+                <th scope="col" class="govuk-table__header">@messages("reportVersionList.table.dueDate")</th>
+                <th scope="col" class="govuk-table__header"></th> @* Empty header for the link column *@
+            </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+            @reports.map { report =>
+                <tr class="govuk-table__row">
+                    <td class="govuk-table__cell">@report.ihtVersion.toInt</td>
+                    <td class="govuk-table__cell">@report.submissionDate.map(_.atZone(ZoneOffset.UTC).format(DateTimeFormats.dateTimeFormat()(using messages.lang))).getOrElse("")</td>
+                    <td class="govuk-table__cell">@if(report.ihtStatus == "Allocated") { @messages("submissionList.table.status.paid") } else { @report.ihtStatus }</td>
+                    <td class="govuk-table__cell">@report.paymentDueDate.map(_.format(DateTimeFormats.dateTimeFormat()(using messages.lang))).getOrElse("")</td>
+                    <th scope="row" class="govuk-table__header govuk-!-font-weight-regular">@reportLink(report).asHtml</th>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -50,6 +50,7 @@ class CheckYourAnswersController @Inject() (
     identify.andThen(allowAccess(srn)).andThen(getData).andThen(requireData) { implicit request =>
 
       val userAnswers: UserAnswers = request.userAnswers
+      val ihtPaymentReference = userAnswers.get(IHTPaymentReferencePage)
       val continuePage = findPageToContinue(userAnswers, srn)
       continuePage match {
         case Some(value) =>
@@ -71,7 +72,8 @@ class CheckYourAnswersController @Inject() (
                   continuePage,
                   submitBlocked = false,
                   None,
-                  RepresentativeTypeHelper.shortName(userAnswers)
+                  RepresentativeTypeHelper.shortName(userAnswers),
+                  ihtPaymentReference
                 )
               )
           }
@@ -82,6 +84,7 @@ class CheckYourAnswersController @Inject() (
     identify.andThen(allowAccess(srn)).andThen(getData).andThen(requireData) { implicit request =>
 
       val userAnswers: UserAnswers = request.userAnswers
+      val ihtPaymentReference = userAnswers.get(IHTPaymentReferencePage)
       val continuePage = findPageToContinue(userAnswers, srn)
       val checkYourAnswersSummaryLists = buildSummaryLists(userAnswers, srn, countryService.nameForCode, messagesApi)
       Ok(
@@ -94,7 +97,8 @@ class CheckYourAnswersController @Inject() (
           continuePage,
           submitBlocked = false,
           None,
-          RepresentativeTypeHelper.shortName(userAnswers)
+          RepresentativeTypeHelper.shortName(userAnswers),
+          ihtPaymentReference
         )
       )
     }
@@ -102,10 +106,11 @@ class CheckYourAnswersController @Inject() (
   def onPageLoadChangeMode(srn: Srn): Action[AnyContent] =
     identify.andThen(allowAccess(srn)).andThen(getData).andThen(requireData).async { implicit request =>
       val userAnswers: UserAnswers = request.userAnswers
+      val ihtPaymentReference = userAnswers.get(IHTPaymentReferencePage)
 
       reportRetrievalService
         .getReport(
-          userAnswers.get(IHTPaymentReferencePage).getOrElse(""),
+          ihtPaymentReference.getOrElse(""),
           (userAnswers.data \ "ihtVersion").asOpt[String].getOrElse("")
         )(using hc, request.request)
         .map {
@@ -123,7 +128,8 @@ class CheckYourAnswersController @Inject() (
                   None,
                   submitBlocked = true,
                   Some(request.request.schemeDetails.schemeName),
-                  RepresentativeTypeHelper.shortName(userAnswers)
+                  RepresentativeTypeHelper.shortName(userAnswers),
+                  ihtPaymentReference
                 )
               )
             } else {

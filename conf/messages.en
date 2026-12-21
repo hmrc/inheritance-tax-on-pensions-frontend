@@ -549,3 +549,16 @@ duplicateSubmissionError.startAgain.reportProblem.link = report an ongoing probl
 
 changeBeneficiaryDetails.title = Change beneficiary''s details
 changeBeneficiaryDetails.heading = Change {0}'''s details
+
+reportViewVersion.title = Report version
+reportViewVersion.heading = Inheritance Tax on a pension reports for {0}
+reportVersionList.caption = Report versions
+reportVersionList.table.version = Version
+reportVersionList.table.submissionDate = Submission date
+reportVersionList.table.status = Status
+reportVersionList.table.dueDate = Due date
+reportVersionList.change = Change report
+reportVersionList.view = View report
+reportVersionList.hidden = View or change report
+reportViewVersion.returnToActiveReports.link = Return to active reports
+reportViewVersion.returnToPaidReports.link = Return to paid reports
