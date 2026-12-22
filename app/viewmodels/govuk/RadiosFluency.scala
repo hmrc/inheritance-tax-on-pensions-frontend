@@ -94,6 +94,9 @@ trait RadiosFluency {
     def withHint(hint: Hint): Radios =
       radios.copy(hint = Some(hint))
 
+    def withConditionalHint(condition: Boolean, hint: Hint): Radios =
+      if (condition) radios.copy(hint = Some(hint)) else radios
+
     def withFormGroup(formGroup: FormGroup): Radios =
       radios.copy(formGroup = formGroup)
 

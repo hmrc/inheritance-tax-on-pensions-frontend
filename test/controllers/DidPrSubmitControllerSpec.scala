@@ -16,7 +16,6 @@
 
 package controllers
 
-import play.api.test.FakeRequest
 import connectors.InheritanceTaxOnPensionsConnector
 import pages._
 import play.api.inject.bind
@@ -25,6 +24,8 @@ import base.{SpecBase, TestValues}
 import forms.DidPrSubmitFormProvider
 import models._
 import org.mockito.ArgumentMatchers.any
+import models.JourneyRole.PrIndividual
+import play.api.test.FakeRequest
 import play.api.test.Helpers._
 import org.mockito.Mockito.{verify, when}
 import org.mockito.ArgumentCaptor
@@ -75,7 +76,7 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar with TestValu
 
         status(result) mustEqual OK
         assertSubmitterOptions(contentAsString(result), individualNameFormatted)
-        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted)(using
+        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted, false)(using
           request,
           messages(application)
         ).toString
@@ -95,7 +96,7 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar with TestValu
 
         status(result) mustEqual OK
         assertSubmitterOptions(contentAsString(result), individualNameFormatted)
-        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted)(using
+        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted, false)(using
           request,
           messages(application)
         ).toString
@@ -118,11 +119,38 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar with TestValu
 
           status(result) mustEqual OK
           org.jsoup.Jsoup.parse(contentAsString(result)).select("input[checked]").attr("value") mustBe answer.toString
-          contentAsString(result) mustEqual view(form.fill(answer), srn, NormalMode, individualNameFormatted)(using
+          contentAsString(result) mustEqual view(form.fill(answer), srn, NormalMode, individualNameFormatted, false)(
+            using
             request,
             messages(application)
           ).toString
         }
+      }
+    }
+
+    "must populate the view correctly on a GET when the previous answer is tru and there are beneficiaries" in {
+
+      val userAnswers = userAnswersWithMultipleBeneficiaries
+      val uaNameFormatted: String = userAnswersWithMultipleBeneficiaries
+        .get(IndividualNamePage(PrIndividual))
+        .map(name => s"${name.firstForename} ${name.surname}")
+        .getOrElse("")
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true).build()
+
+      running(application) {
+        val request = FakeRequest(GET, didPrSubmitRoute)
+
+        val view = application.injector.instanceOf[DidPrSubmitView]
+
+        val result = route(application, request).value
+
+        status(result) mustEqual OK
+        org.jsoup.Jsoup.parse(contentAsString(result)).select("input[checked]").attr("value") mustBe "true"
+        contentAsString(result) mustEqual view(form.fill(true), srn, NormalMode, uaNameFormatted, true)(using
+          request,
+          messages(application)
+        ).toString
       }
     }
 
@@ -291,7 +319,7 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar with TestValu
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, individualNameFormatted)(using
+        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, individualNameFormatted, false)(using
           request,
           messages(application)
         ).toString

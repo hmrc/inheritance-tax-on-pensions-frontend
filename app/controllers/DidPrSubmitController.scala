@@ -58,9 +58,16 @@ class DidPrSubmitController @Inject() (
               case Some(value) =>
                 form.fill(value)
             }
-            Ok(view(preparedForm, srn, mode, prName))
+
+            Ok(view(preparedForm, srn, mode, prName, showHint(request.userAnswers)))
         }
       }
+
+  private def showHint(userAnswers: UserAnswers) = {
+    val numberOfBeneficiaries =
+      userAnswers.get(pages.beneficiary.BeneficiariesPage()).map(_.beneficiaries.size).getOrElse(0)
+    numberOfBeneficiaries > 0 && userAnswers.get(DidPrSubmitPage).isDefined
+  }
 
   def onSubmit(srn: Srn, mode: Mode): Action[AnyContent] =
     identify
@@ -74,7 +81,8 @@ class DidPrSubmitController @Inject() (
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, srn, mode, prName))),
+              formWithErrors =>
+                Future.successful(BadRequest(view(formWithErrors, srn, mode, prName, showHint(request.userAnswers)))),
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(DidPrSubmitPage, value))

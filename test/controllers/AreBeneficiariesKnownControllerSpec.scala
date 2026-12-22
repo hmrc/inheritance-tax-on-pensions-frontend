@@ -143,7 +143,7 @@ class AreBeneficiariesKnownControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[AreBeneficiariesKnownView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, srn, NormalMode)(using
+        contentAsString(result) mustEqual view(form, srn, NormalMode, false)(using
           getRequest,
           messages(application)
         ).toString
@@ -160,7 +160,7 @@ class AreBeneficiariesKnownControllerSpec extends SpecBase with MockitoSugar {
         val view = application.injector.instanceOf[AreBeneficiariesKnownView]
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, srn, NormalMode)(using
+        contentAsString(result) mustEqual view(form, srn, NormalMode, false)(using
           getRequest,
           messages(application)
         ).toString
@@ -178,7 +178,25 @@ class AreBeneficiariesKnownControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, getRequest).value
 
         status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(true), srn, NormalMode)(using
+        contentAsString(result) mustEqual view(form.fill(true), srn, NormalMode, false)(using
+          getRequest,
+          messages(application)
+        ).toString
+      }
+    }
+
+    "must populate the view correctly on a GET when the previous answer is tru and there are beneficiaries" in {
+
+      val userAnswers = userAnswersWithMultipleBeneficiaries
+      val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true).build()
+
+      running(application) {
+        val view = application.injector.instanceOf[AreBeneficiariesKnownView]
+
+        val result = route(application, getRequest).value
+
+        status(result) mustEqual OK
+        contentAsString(result) mustEqual view(form.fill(true), srn, NormalMode, true)(using
           getRequest,
           messages(application)
         ).toString
@@ -236,7 +254,7 @@ class AreBeneficiariesKnownControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, srn, NormalMode)(using
+        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, false)(using
           request,
           messages(application)
         ).toString

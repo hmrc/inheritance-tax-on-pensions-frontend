@@ -57,7 +57,7 @@ class AreBeneficiariesKnownController @Inject() (
               case None => form
               case Some(value) => form.fill(value)
             }
-            Ok(view(preparedForm, srn, mode))
+            Ok(view(preparedForm, srn, mode, showHint(request.userAnswers)))
           case None =>
             logAndJourneyRecovery("PR payment notice answer is missing, cannot load the beneficiaries known page")
         }
@@ -74,7 +74,8 @@ class AreBeneficiariesKnownController @Inject() (
             form
               .bindFromRequest()
               .fold(
-                formWithErrors => Future.successful(BadRequest(view(formWithErrors, srn, mode))),
+                formWithErrors =>
+                  Future.successful(BadRequest(view(formWithErrors, srn, mode, showHint(request.userAnswers)))),
                 value =>
                   for {
                     updatedAnswers <- Future.fromTry(request.userAnswers.set(AreBeneficiariesKnownPage, value))
@@ -100,4 +101,10 @@ class AreBeneficiariesKnownController @Inject() (
             .getOrElse(routes.CheckYourAnswersController.onPageLoad(srn))
       }
     }
+
+  private def showHint(userAnswers: UserAnswers): Boolean = {
+    val numberOfBeneficiaries =
+      userAnswers.get(pages.beneficiary.BeneficiariesPage()).map(_.beneficiaries.size).getOrElse(0)
+    numberOfBeneficiaries > 0 && userAnswers.get(DidPrSubmitPage).isDefined
+  }
 }

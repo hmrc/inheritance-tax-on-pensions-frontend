@@ -363,12 +363,14 @@ didPrSubmit.someoneElse = Someone else
 didPrSubmit.checkYourAnswersLabel = Who submitted the payment notice?
 didPrSubmit.error.required = Select who submitted the payment notice
 didPrSubmit.change.hidden = who submitted the payment notice
+didPrSubmit.hint = This will remove previously entered beneficiary details
 
 areBeneficiariesKnown.title = Does the payment notice contain beneficiary details?
 areBeneficiariesKnown.heading = Does the payment notice contain beneficiary details?
 areBeneficiariesKnown.checkYourAnswersLabel = Does the payment notice contain beneficiary details?
 areBeneficiariesKnown.change.hidden = if the payment notice contains beneficiary details
 areBeneficiariesKnown.error.required = Select yes or no
+areBeneficiariesKnown.hint = This will remove previously entered beneficiary details
 
 beneficiaryType.title = Select the type of beneficiary to add
 beneficiaryType.heading = Select the type of beneficiary to add
