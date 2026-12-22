@@ -35,7 +35,7 @@ class PrTypePageSpec extends SpecBase {
     "must call super.cleanup when value is None" in {
       val userAnswers = emptyUserAnswers
 
-      val result = PrTypePage.cleanup(None, userAnswers)
+      val result = PrTypePage.cleanup(None, userAnswers, None)
 
       result.isSuccess mustBe true
     }
@@ -46,7 +46,7 @@ class PrTypePageSpec extends SpecBase {
         .success
         .value
 
-      val result = PrTypePage.cleanup(Some(PrType.Organisation), userAnswers).success.value
+      val result = PrTypePage.cleanup(Some(PrType.Organisation), userAnswers, Some(emptyUserAnswers)).success.value
 
       result.get(IndividualNamePage(JourneyRole.PrIndividual)) mustBe None
     }
@@ -65,7 +65,7 @@ class PrTypePageSpec extends SpecBase {
         )
       )
 
-      val result = PrTypePage.cleanup(Some(PrType.Individual), userAnswers).success.value
+      val result = PrTypePage.cleanup(Some(PrType.Individual), userAnswers, Some(emptyUserAnswers)).success.value
 
       result.get(OrganisationNamePage) mustBe None
       result.get(IndividualNamePage(JourneyRole.PrOrganisation)) mustBe None

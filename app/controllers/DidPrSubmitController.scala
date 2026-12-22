@@ -17,7 +17,7 @@
 package controllers
 
 import services.UserAnswersService
-import utils.PrNameHelper
+import utils.{CheckYourAnswersHelper, PrNameHelper}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import pages.{DidPrSubmitPage, PaymentNoticeDatePage}
 import controllers.actions._
@@ -89,6 +89,9 @@ class DidPrSubmitController @Inject() (
       case NormalMode => routes.PaymentNoticeDateController.onPageLoad(srn, NormalMode)
       case CheckMode if userAnswers.get(PaymentNoticeDatePage).isEmpty =>
         routes.PaymentNoticeDateController.onPageLoad(srn, CheckMode)
-      case CheckMode => routes.CheckYourAnswersController.onPageLoad(srn)
+      case CheckMode =>
+        CheckYourAnswersHelper
+          .findPageToContinue(userAnswers, srn)
+          .getOrElse(routes.CheckYourAnswersController.onPageLoad(srn))
     }
 }

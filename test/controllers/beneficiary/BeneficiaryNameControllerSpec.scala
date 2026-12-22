@@ -350,7 +350,9 @@ class BeneficiaryNameControllerSpec extends BeneficiarySpecBase {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual controllers.beneficiary.routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex, NormalMode).url
+        redirectLocation(result).value mustEqual controllers.beneficiary.routes.ChangeBeneficiaryAddressController
+          .onPageLoad(srn, testIndex, NormalMode)
+          .url
       }
     }
 

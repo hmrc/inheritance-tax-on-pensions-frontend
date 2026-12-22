@@ -220,7 +220,7 @@ class BeneficiaryNinoControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual controllers.routes.JourneyRecoveryController.onPageLoad().url
       }
     }
-    
+
     "must redirect to change beneficiary address when nino is submitted and address is present" in {
       val mockConnector = mock[InheritanceTaxOnPensionsConnector]
       when(mockConnector.setUserAnswers(any(), any(), any(), any(), any())(using any()))
@@ -235,7 +235,9 @@ class BeneficiaryNinoControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex, NormalMode).url
+        redirectLocation(result).value mustEqual routes.ChangeBeneficiaryAddressController
+          .onPageLoad(srn, testIndex, NormalMode)
+          .url
       }
     }
   }

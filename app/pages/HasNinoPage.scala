@@ -27,10 +27,14 @@ case object HasNinoPage extends QuestionPage[Boolean] {
 
   override def toString: String = "hasNino"
 
-  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+  override def cleanup(
+    value: Option[Boolean],
+    userAnswers: UserAnswers,
+    previousUserAnswers: Option[UserAnswers]
+  ): Try[UserAnswers] =
     value match {
       case Some(true) => userAnswers.remove(NoNinoReasonPage)
       case Some(false) => userAnswers.remove(NinoPage)
-      case _ => super.cleanup(value, userAnswers)
+      case _ => super.cleanup(value, userAnswers, previousUserAnswers)
     }
 }

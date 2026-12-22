@@ -21,7 +21,7 @@ import connectors.InheritanceTaxOnPensionsConnector
 import pages._
 import play.api.inject.bind
 import views.html.DidPrSubmitView
-import base.SpecBase
+import base.{SpecBase, TestValues}
 import forms.DidPrSubmitFormProvider
 import models._
 import org.mockito.ArgumentMatchers.any
@@ -32,7 +32,7 @@ import org.scalatestplus.mockito.MockitoSugar
 
 import scala.concurrent.Future
 
-class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
+class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar with TestValues {
 
   private def assertSubmitterOptions(html: String, prName: String): Unit = {
     val document = org.jsoup.Jsoup.parse(html)
@@ -237,35 +237,41 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual routes.PaymentNoticeDateController.onPageLoad(srn, CheckMode).url
       }
     }
+    Seq(
+      (
+        false,
+        "beneficiary type page",
+        controllers.beneficiary.routes.BeneficiaryTypeController.onPageLoad(srn, 0, NormalMode).url
+      ),
+      (true, "CYA page", routes.CheckYourAnswersController.onPageLoad(srn).url)
+    ).foreach { (answer, page, expectedRedirect) =>
+      s"must redirect to $page when submitted in CheckMode with value $answer and the payment notice date is present" in {
 
-    "must redirect to Check Your Answers when No is submitted in CheckMode and the payment notice date is present" in {
+        val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
+        when(mockInheritanceTaxOnPensionsConnector.setUserAnswers(any(), any(), any(), any(), any())(using any()))
+          .thenReturn(Future.successful(Right(userAnswersWithMultipleBeneficiaries)))
 
-      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
-      when(mockInheritanceTaxOnPensionsConnector.setUserAnswers(any(), any(), any(), any(), any())(using any()))
-        .thenReturn(Future.successful(Right(userAnswersWithPrName)))
+        val userAnswers = userAnswersWithMultipleBeneficiaries
+          .set(PaymentNoticeDatePage, testPaymentNoticeDate)
+          .success
+          .value
 
-      val userAnswers = userAnswersWithPrName
-        .set(PaymentNoticeDatePage, testPaymentNoticeDate)
-        .success
-        .value
+        val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true)
+          .overrides(
+            bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector)
+          )
+          .build()
 
-      val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true)
-        .overrides(
-          bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector)
-        )
-        .build()
+        running(application) {
+          val request =
+            FakeRequest(POST, routes.DidPrSubmitController.onSubmit(srn, CheckMode).url)
+              .withFormUrlEncodedBody(("value", answer.toString))
 
-      running(application) {
-        val request =
-          FakeRequest(POST, routes.DidPrSubmitController.onSubmit(srn, CheckMode).url)
-            .withFormUrlEncodedBody(("value", "false"))
+          val result = route(application, request).value
 
-        val result = route(application, request).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.CheckYourAnswersController
-          .onPageLoad(srn)
-          .url
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value must endWith(expectedRedirect)
+        }
       }
     }
 

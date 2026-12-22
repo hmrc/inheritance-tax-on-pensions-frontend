@@ -230,12 +230,15 @@ class BeneficiaryNoNinoReasonControllerSpec extends SpecBase with MockitoSugar {
         .build()
 
       running(application) {
-        val request = FakeRequest(POST, routes.BeneficiaryNoNinoReasonController.onSubmit(srn, testIndex, NormalMode).url)
-          .withFormUrlEncodedBody("beneficiaryNoNinoReason" -> testReasonNoNino)
+        val request =
+          FakeRequest(POST, routes.BeneficiaryNoNinoReasonController.onSubmit(srn, testIndex, NormalMode).url)
+            .withFormUrlEncodedBody("beneficiaryNoNinoReason" -> testReasonNoNino)
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex, NormalMode).url
+        redirectLocation(result).value mustEqual routes.ChangeBeneficiaryAddressController
+          .onPageLoad(srn, testIndex, NormalMode)
+          .url
       }
     }
   }

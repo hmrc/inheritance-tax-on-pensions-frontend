@@ -16,9 +16,9 @@
 
 package base
 
-import pages.AreBeneficiariesKnownPage
+import pages.{AreBeneficiariesKnownPage, DidPrSubmitPage}
 import generators.{Generators, TestIdentifiers}
-import play.api.libs.json.{JsArray, Json}
+import play.api.libs.json.{JsArray, JsObject, Json}
 import models.beneficiary.BeneficiaryType
 import models._
 import pages.beneficiary._
@@ -87,7 +87,8 @@ trait TestValues extends Generators {
 
   def individualBeneficiaryUserAnswers: UserAnswers =
     (for {
-      known <- UserAnswers(userAnswersId, srn.value, testUuid).set(AreBeneficiariesKnownPage, true)
+      prSubmit <- UserAnswers(userAnswersId, srn.value, testUuid).set(DidPrSubmitPage, true)
+      known <- prSubmit.set(AreBeneficiariesKnownPage, true)
       individual <- known.set(BeneficiaryTypePage(0), BeneficiaryType.Individual)
       named <- individual.set(BeneficiaryNamePage(0, JourneyRole.BeneficiaryIndividual), individualName)
       hasNino <- named.set(BeneficiaryHasNinoPage(0), true)
@@ -159,26 +160,27 @@ trait TestValues extends Generators {
         )
       )
 
+  val prDetails: JsObject = Json.obj(
+    "prType" -> "individual",
+    "prDetails" -> Json.obj(
+      "individual" -> Json.obj(
+        "title" -> "Ms",
+        "firstForename" -> "Firstnametwo",
+        "secondForename" -> "Middlenametwo",
+        "surname" -> "Surname",
+        "addressLine1" -> "33 Fake Street",
+        "addressLine2" -> "AB Area",
+        "addressLine3" -> "Some District",
+        "addressLine4" -> "Anytown",
+        "postCode" -> "ZZ1 1ZZ",
+        "country" -> "GB"
+      )
+    )
+  )
   val prIndividualUserAnswers: UserAnswers =
     deceasedPrUserAnswers
       .copy(
-        data = deceasedPrUserAnswers.data ++ Json.obj(
-          "prType" -> "individual",
-          "prDetails" -> Json.obj(
-            "individual" -> Json.obj(
-              "title" -> "Ms",
-              "firstForename" -> "Firstnametwo",
-              "secondForename" -> "Middlenametwo",
-              "surname" -> "Surname",
-              "addressLine1" -> "33 Fake Street",
-              "addressLine2" -> "AB Area",
-              "addressLine3" -> "Some District",
-              "addressLine4" -> "Anytown",
-              "postCode" -> "ZZ1 1ZZ",
-              "country" -> "GB"
-            )
-          )
-        )
+        data = deceasedPrUserAnswers.data ++ prDetails
       )
 
   val prIndividualUserAnswersNoAddress: UserAnswers =
@@ -200,49 +202,51 @@ trait TestValues extends Generators {
   val userAnswersWithMultipleBeneficiaries: UserAnswers =
     deceasedPrUserAnswers
       .copy(
-        data = deceasedPrUserAnswers.data ++ Json.obj(
-          "beneficiaries" -> JsArray(
-            Seq(
-              Json.obj(
-                "beneficiaryType" -> "individual",
-                "beneficiaryDetails" -> Json.obj(
-                  "individual" -> Json.obj(
-                    "firstForename" -> "ben",
-                    "surname" -> "ben"
-                  )
+        data = deceasedPrUserAnswers.data ++
+          prDetails ++
+          Json.obj(
+            "beneficiaries" -> JsArray(
+              Seq(
+                Json.obj(
+                  "beneficiaryType" -> "individual",
+                  "beneficiaryDetails" -> Json.obj(
+                    "individual" -> Json.obj(
+                      "firstForename" -> "ben",
+                      "surname" -> "ben"
+                    )
+                  ),
+                  "hasNino" -> false,
+                  "reasonNoNino" -> "r",
+                  "beneficiaryAddress" -> Json.obj(
+                    "addressLine1" -> "line1",
+                    "addressLine4" -> "line4",
+                    "postCode" -> "ZZ1 1ZZ",
+                    "country" -> "GB"
+                  ),
+                  "beneficiaryIhtPayable" -> 60.0,
+                  "beneficiaryInterestPayable" -> 6.0
                 ),
-                "hasNino" -> false,
-                "reasonNoNino" -> "r",
-                "beneficiaryAddress" -> Json.obj(
-                  "addressLine1" -> "line1",
-                  "addressLine4" -> "line4",
-                  "postCode" -> "ZZ1 1ZZ",
-                  "country" -> "GB"
-                ),
-                "beneficiaryIhtPayable" -> 60.0,
-                "beneficiaryInterestPayable" -> 6.0
-              ),
-              Json.obj(
-                "beneficiaryType" -> "trust",
-                "beneficiaryDetails" -> Json.obj(
-                  "trust" -> Json.obj(
-                    "beneficiaryTrustName" -> "trust",
-                    "firstForename" -> "rep",
-                    "surname" -> "rep"
-                  )
-                ),
-                "beneficiaryAddress" -> Json.obj(
-                  "addressLine1" -> "line1",
-                  "addressLine4" -> "line4",
-                  "postCode" -> "ZZ1 1ZZ",
-                  "country" -> "GB"
-                ),
-                "beneficiaryIhtPayable" -> 60.0,
-                "beneficiaryInterestPayable" -> 6.0
+                Json.obj(
+                  "beneficiaryType" -> "trust",
+                  "beneficiaryDetails" -> Json.obj(
+                    "trust" -> Json.obj(
+                      "beneficiaryTrustName" -> "trust",
+                      "firstForename" -> "rep",
+                      "surname" -> "rep"
+                    )
+                  ),
+                  "beneficiaryAddress" -> Json.obj(
+                    "addressLine1" -> "line1",
+                    "addressLine4" -> "line4",
+                    "postCode" -> "ZZ1 1ZZ",
+                    "country" -> "GB"
+                  ),
+                  "beneficiaryIhtPayable" -> 60.0,
+                  "beneficiaryInterestPayable" -> 6.0
+                )
               )
             )
           )
-        )
       )
 
 }
