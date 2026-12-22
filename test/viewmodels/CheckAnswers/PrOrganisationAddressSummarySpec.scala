@@ -19,7 +19,7 @@ package viewmodels.CheckAnswers
 import play.api.test.Helpers.stubMessages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import play.api.libs.json.Json
-import models.{JourneyRole, PrAddress}
+import models.{CheckMode, JourneyRole, PrAddress}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import base.SpecBase
@@ -61,7 +61,7 @@ class PrOrganisationAddressSummarySpec extends SpecBase {
         "33 AB Street<br>AB Area<br>AB County<br>ABville<br>AA1 1AA"
       )
       result.value.actions.value.items.head.href mustBe
-        controllers.routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrOrganisation).url
+        controllers.routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrOrganisation).url
     }
     "must return a row when data is present with non-GB country" in {
 
@@ -91,7 +91,7 @@ class PrOrganisationAddressSummarySpec extends SpecBase {
         "33 AB Street<br>AB Area<br>AB County<br>ABville<br>123-456"
       )
       result.value.actions.value.items.head.href mustBe
-        controllers.routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrOrganisation).url
+        controllers.routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrOrganisation).url
     }
 
     "must show only mandatory lines when the optional address fields are absent" in {
