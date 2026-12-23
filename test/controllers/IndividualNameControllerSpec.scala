@@ -319,7 +319,7 @@ class IndividualNameControllerSpec extends SpecBase {
       running(application) {
         val request =
           FakeRequest(POST, routes.IndividualNameController.onSubmit(srn, NormalMode, JourneyRole.PrIndividual).url)
-            .withFormUrlEncodedBody(validFormData *)
+            .withFormUrlEncodedBody(validFormData*)
 
         val result = route(application, request).value
 

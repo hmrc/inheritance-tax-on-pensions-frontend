@@ -37,7 +37,8 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
   private val formProvider = new BeneficiaryAddressFormProvider()
   private def answers(role: JourneyRole): UserAnswers = (for {
     first <- individualBeneficiaryUserAnswers.set(BeneficiaryAddressPage(0), testPrAddress)
-    typed <- first.set(
+    ihtPayable <- first.set(BeneficiaryIhtPayablePage(0), BigDecimal("1234.56"))
+    typed <- ihtPayable.set(
       BeneficiaryTypePage(1),
       role match {
         case JourneyRole.BeneficiaryTrust => BeneficiaryType.Trust
@@ -64,7 +65,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
 
         running(application) {
           val request =
-            FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, 1).url)
+            FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, 1, CheckMode).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[ChangeBeneficiaryAddressView]
 
@@ -73,6 +74,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
             formProvider(testPrAddress.country).fill(testPrAddress),
             srn,
             1,
+            CheckMode,
             displayName,
             isUkAddress = true
           )(using request, messages(application)).toString
@@ -90,7 +92,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
 
         running(application) {
           val request =
-            FakeRequest(POST, routes.ChangeBeneficiaryAddressController.onSubmit(srn, testIndex).url)
+            FakeRequest(POST, routes.ChangeBeneficiaryAddressController.onSubmit(srn, testIndex, CheckMode).url)
               .withFormUrlEncodedBody(
                 "addressLine1" -> "1 Line",
                 "addressLine2" -> "",
@@ -129,7 +131,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
 
         running(application) {
           val request =
-            FakeRequest(POST, routes.ChangeBeneficiaryAddressController.onSubmit(srn, testIndex).url)
+            FakeRequest(POST, routes.ChangeBeneficiaryAddressController.onSubmit(srn, testIndex, CheckMode).url)
               .withFormUrlEncodedBody(
                 "addressLine1" -> "%",
                 "addressLine2" -> "",
@@ -154,7 +156,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex).url)
+          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex, CheckMode).url)
         val result = route(application, request).value
 
         status(result) mustBe OK
@@ -175,7 +177,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex).url)
+          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex, CheckMode).url)
         val result = route(application, request).value
 
         status(result) mustBe SEE_OTHER
@@ -189,7 +191,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, 1).url)
+          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, 1, CheckMode).url)
         val result = route(application, request).value
 
         status(result) mustBe SEE_OTHER
@@ -202,11 +204,41 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex).url)
+          FakeRequest(GET, routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex, CheckMode).url)
         val result = route(application, request).value
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe controllers.routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    s"must redirect to ihtPayable when submitting in CheckMode and ihtPayable is missing" in {
+      val userAnswers = individualBeneficiaryUserAnswers.set(BeneficiaryAddressPage(0), testPrAddress)
+        .get
+
+      val mockUserAnswersService = mock[UserAnswersService]
+      when(mockUserAnswersService.set(any())(using any(), any()))
+        .thenReturn(Future.successful(Right(emptyUserAnswers)))
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true)
+        .overrides(bind[UserAnswersService].toInstance(mockUserAnswersService))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, routes.ChangeBeneficiaryAddressController.onSubmit(srn, testIndex, CheckMode).url)
+            .withFormUrlEncodedBody(
+              "addressLine1" -> "1 Line",
+              "addressLine2" -> "",
+              "addressLine3" -> "",
+              "addressLine4" -> "City",
+              "postCode" -> "NE2 2AA"
+            )
+
+        val result = route(application, request).value
+
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe routes.BeneficiaryIhtPayableController.onPageLoad(srn, testIndex, CheckMode).url
       }
     }
   }

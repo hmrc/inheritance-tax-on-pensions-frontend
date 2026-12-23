@@ -94,7 +94,10 @@ class BeneficiaryNinoController @Inject() (
 
   private def nextPage(srn: Srn, index: Int, mode: Mode, answers: UserAnswers) =
     mode match {
-      case NormalMode => routes.BeneficiaryAddressController.start(srn, index, NormalMode)
+      case NormalMode if answers.get(BeneficiaryAddressPage(index)).isEmpty =>
+        routes.BeneficiaryAddressController.start(srn, index, NormalMode)
+      case NormalMode =>
+        routes.ChangeBeneficiaryAddressController.onPageLoad(srn, index, NormalMode)
       case CheckMode if answers.get(BeneficiaryAddressPage(index)).isEmpty =>
         routes.BeneficiaryAddressController.start(srn, index, CheckMode)
       case CheckMode if answers.get(BeneficiaryIhtPayablePage(index)).isEmpty =>
