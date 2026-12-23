@@ -41,6 +41,7 @@ class AlfJourneyConfigSpec extends SpecBase {
         options = AlfOptions(
           continueUrl = "/continue",
           signOutHref = "/sign-out",
+          accessibilityFooterUrl = "/accessibility",
           deskProServiceName = "inheritance-tax-on-pensions-frontend",
           phaseFeedbackLink = "/feedback",
           allowedCountryCodes = Some(Seq("GB", "FR")),

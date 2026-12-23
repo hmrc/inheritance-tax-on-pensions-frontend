@@ -27,6 +27,7 @@ object AlfJourneyConfig {
 final case class AlfOptions(
   continueUrl: String,
   signOutHref: String,
+  accessibilityFooterUrl: String,
   useNewGovUkServiceNavigation: Boolean = true,
   deskProServiceName: String,
   phaseFeedbackLink: String,
