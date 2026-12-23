@@ -33,15 +33,18 @@ class AreBeneficiariesKnownPageSpec extends SpecBase {
       AreBeneficiariesKnownPage.toString mustEqual "areBeneficiariesKnown"
     }
 
-    "must remove all beneficiaries when Yes changes to No and preserve unrelated answers" in {
+    "must remove all beneficiaries and totals when Yes changes to No" in {
       val userAnswers = emptyUserAnswers
         .set(AreBeneficiariesKnownPage, true)
+        .success
+        .value
+        .set(DidPrSubmitPage, true)
         .success
         .value
         .set(IhtPayablePage, BigDecimal(100))
         .success
         .value
-        .set(DidPrSubmitPage, true)
+        .set(InterestPayablePage, BigDecimal(100))
         .success
         .value
         .set(BeneficiaryTypePage(0), BeneficiaryType.Individual)
@@ -54,10 +57,80 @@ class AreBeneficiariesKnownPageSpec extends SpecBase {
       val result = userAnswers.set(AreBeneficiariesKnownPage, false).success.value
 
       result mustEqual userAnswers.copy(
-        data = (userAnswers.data - "beneficiaries") ++
+        data = (userAnswers.remove(IhtPayablePage).get.remove(InterestPayablePage).get.data - "beneficiaries") ++
           play.api.libs.json.Json.obj("areBeneficiariesKnown" -> false)
       )
-      (result.set(AreBeneficiariesKnownPage, true).success.value.data \ "beneficiaries").isDefined mustBe false
+      (result.data \ "beneficiaries").isDefined mustBe false
+      result.get(IhtPayablePage).isDefined mustBe false
+      result.get(InterestPayablePage).isDefined mustBe false
+    }
+
+    "must remove IhtPayablePage and InterestPayablePage when No changes to Yes" in {
+      val userAnswers = emptyUserAnswers
+        .set(AreBeneficiariesKnownPage, false)
+        .success
+        .value
+        .set(IhtPayablePage, BigDecimal(100))
+        .success
+        .value
+        .set(InterestPayablePage, BigDecimal(100))
+        .success
+        .value
+        .set(DidPrSubmitPage, true)
+        .success
+        .value
+        .set(BeneficiaryTypePage(0), BeneficiaryType.Individual)
+        .success
+        .value
+        .set(BeneficiaryTypePage(1), BeneficiaryType.Trust)
+        .success
+        .value
+
+      val result = userAnswers.set(AreBeneficiariesKnownPage, true).success.value
+
+      result mustEqual userAnswers.copy(
+        data = userAnswers.remove(IhtPayablePage).get.remove(InterestPayablePage).get.data ++
+          play.api.libs.json.Json.obj("areBeneficiariesKnown" -> true)
+      )
+      (result.data \ "beneficiaries").isDefined mustBe true
+      result.get(IhtPayablePage).isDefined mustBe false
+      result.get(InterestPayablePage).isDefined mustBe false
+    }
+
+    "must remove all dependant pages when deleting AreBeneficiariesKnownPage" in {
+      val userAnswers = emptyUserAnswers
+        .set(AreBeneficiariesKnownPage, false)
+        .success
+        .value
+        .set(IhtPayablePage, BigDecimal(100))
+        .success
+        .value
+        .set(InterestPayablePage, BigDecimal(100))
+        .success
+        .value
+        .set(DidPrSubmitPage, true)
+        .success
+        .value
+        .set(BeneficiaryTypePage(0), BeneficiaryType.Individual)
+        .success
+        .value
+        .set(BeneficiaryTypePage(1), BeneficiaryType.Trust)
+        .success
+        .value
+
+      val result = userAnswers.remove(AreBeneficiariesKnownPage).success.value
+
+      result mustEqual userAnswers.copy(
+        data = userAnswers
+          .remove(IhtPayablePage)
+          .get
+          .remove(InterestPayablePage)
+          .get
+          .data - "beneficiaries" - "areBeneficiariesKnown"
+      )
+      (result.data \ "beneficiaries").isDefined mustBe false
+      result.get(IhtPayablePage).isDefined mustBe false
+      result.get(InterestPayablePage).isDefined mustBe false
     }
 
     "must allow No to be saved when there are no beneficiaries" in {
