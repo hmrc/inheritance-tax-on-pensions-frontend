@@ -46,7 +46,7 @@ class ChangeBeneficiaryAddressController @Inject() (
 )(implicit ec: ExecutionContext)
     extends IhtpBaseController {
 
-  def onPageLoad(srn: Srn, index: Int): Action[AnyContent] =
+  def onPageLoad(srn: Srn, index: Int, mode: Mode): Action[AnyContent] =
     identify
       .andThen(allowAccess(srn))
       .andThen(getData)
@@ -59,6 +59,7 @@ class ChangeBeneficiaryAddressController @Inject() (
                 formProvider(address.country).fill(address),
                 srn,
                 index,
+                mode,
                 displayName,
                 formProvider.isUkAddress(address)
               )
@@ -67,7 +68,7 @@ class ChangeBeneficiaryAddressController @Inject() (
         }
       }
 
-  def onSubmit(srn: Srn, index: Int): Action[AnyContent] =
+  def onSubmit(srn: Srn, index: Int, mode: Mode): Action[AnyContent] =
     identify
       .andThen(allowAccess(srn))
       .andThen(getData)
@@ -86,6 +87,7 @@ class ChangeBeneficiaryAddressController @Inject() (
                         formWithErrors,
                         srn,
                         index,
+                        mode,
                         displayName,
                         formProvider.isUkAddress(existingAddress)
                       )
@@ -95,12 +97,20 @@ class ChangeBeneficiaryAddressController @Inject() (
                   for {
                     updatedAnswers <- Future.fromTry(request.userAnswers.set(BeneficiaryAddressPage(index), address))
                     _ <- userAnswersService.set(updatedAnswers)(using hc, request.request)
-                  } yield Redirect(routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index))
+                  } yield Redirect(nextPage(srn, index, mode, updatedAnswers))
               )
           case None =>
             Future.successful(logAndJourneyRecovery("Beneficiary details are incomplete for change address"))
         }
       }
+
+  private def nextPage(srn: Srn, index: Int, mode: Mode, userAnswers: UserAnswers) =
+    mode match {
+      case NormalMode => routes.BeneficiaryIhtPayableController.onPageLoad(srn, index, NormalMode)
+      case CheckMode if userAnswers.get(BeneficiaryIhtPayablePage(index)).isEmpty =>
+        routes.BeneficiaryIhtPayableController.onPageLoad(srn, index, CheckMode)
+      case CheckMode => routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)
+    }
 
   private def pageData(
     answers: UserAnswers,

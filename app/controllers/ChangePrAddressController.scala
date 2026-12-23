@@ -42,7 +42,7 @@ class ChangePrAddressController @Inject() (
 )(implicit ec: ExecutionContext)
     extends IhtpBaseController {
 
-  def onPageLoad(srn: Srn, journeyRole: JourneyRole): Action[AnyContent] =
+  def onPageLoad(srn: Srn, mode: Mode, journeyRole: JourneyRole): Action[AnyContent] =
     identify
       .andThen(allowAccess(srn))
       .andThen(getData)
@@ -53,6 +53,7 @@ class ChangePrAddressController @Inject() (
               view(
                 formProvider(address.country).fill(address),
                 srn,
+                mode,
                 journeyRole,
                 displayName,
                 formProvider.isUkAddress(address)
@@ -63,7 +64,7 @@ class ChangePrAddressController @Inject() (
         }
       }
 
-  def onSubmit(srn: Srn, journeyRole: JourneyRole): Action[AnyContent] =
+  def onSubmit(srn: Srn, mode: Mode, journeyRole: JourneyRole): Action[AnyContent] =
     identify
       .andThen(allowAccess(srn))
       .andThen(getData)
@@ -80,6 +81,7 @@ class ChangePrAddressController @Inject() (
                       view(
                         formWithErrors,
                         srn,
+                        mode,
                         journeyRole,
                         displayName,
                         formProvider.isUkAddress(existingAddress)
@@ -91,13 +93,21 @@ class ChangePrAddressController @Inject() (
 
                   userAnswersService
                     .set(updatedAnswers)(using hc, request.request)
-                    .map(_ => Redirect(routes.CheckYourAnswersController.onPageLoad(srn)))
+                    .map(_ => Redirect(nextPage(srn, mode, updatedAnswers)))
                 }
               )
           case Left(logMessage) =>
             Future.successful(logAndJourneyRecovery(logMessage))
         }
       }
+
+  private def nextPage(srn: Srn, mode: Mode, userAnswers: UserAnswers) =
+    mode match {
+      case NormalMode => routes.DidPrSubmitController.onPageLoad(srn, NormalMode)
+      case CheckMode if userAnswers.get(DidPrSubmitPage).isEmpty =>
+        routes.DidPrSubmitController.onPageLoad(srn, CheckMode)
+      case CheckMode => routes.CheckYourAnswersController.onPageLoad(srn)
+    }
 
   private[controllers] def addPrAddress(
     userAnswers: UserAnswers,

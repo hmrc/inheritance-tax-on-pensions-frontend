@@ -22,7 +22,7 @@ import pages.PrOrganisationAddressPage
 import controllers.routes
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
-import models.{JourneyRole, SchemeId, UserAnswers}
+import models._
 import play.api.i18n.Messages
 import viewmodels.govuk.summarylist._
 
@@ -48,7 +48,7 @@ object PrOrganisationAddressSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrOrganisation).url
+            routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrOrganisation).url
           ).withVisuallyHiddenText(messages("prOrganisationAddress.checkYourAnswersLabel.hidden"))
         )
       )

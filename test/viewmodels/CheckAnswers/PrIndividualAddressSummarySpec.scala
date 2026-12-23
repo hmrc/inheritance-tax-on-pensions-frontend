@@ -20,7 +20,7 @@ import play.api.test.Helpers.{running, stubMessages}
 import pages.WhoRepresentsEstatePage
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import play.api.libs.json.Json
-import models.{JourneyRole, PrAddress, RepresentativeType}
+import models._
 import play.api.i18n.{Messages, MessagesApi}
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import base.SpecBase
@@ -62,7 +62,7 @@ class PrIndividualAddressSummarySpec extends SpecBase {
         "33 AB Street<br>AB Area<br>AB County<br>ABville<br>AA1 1AA"
       )
       result.value.actions.value.items.head.href mustBe
-        controllers.routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrIndividual).url
+        controllers.routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrIndividual).url
     }
 
     "must return a row when data is present for non-GB address" in {
@@ -93,7 +93,7 @@ class PrIndividualAddressSummarySpec extends SpecBase {
         "33 AB Street<br>AB Area<br>AB County<br>ABville<br>123-456"
       )
       result.value.actions.value.items.head.href mustBe
-        controllers.routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrIndividual).url
+        controllers.routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrIndividual).url
     }
 
     "must show only address line 1 when the optional address fields are absent" in {

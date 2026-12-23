@@ -54,7 +54,8 @@ class ChangePrAddressControllerSpec extends SpecBase {
             "secondForename" -> "Middlenametwo",
             "surname" -> "Surnametwo"
           ))
-        )
+        ),
+        "didPrSubmit" -> true
       )
     )
 
@@ -68,7 +69,8 @@ class ChangePrAddressControllerSpec extends SpecBase {
           "secondForename" -> "Middlenametwo",
           "surname" -> "Surnametwo"
         ))
-      )
+      ),
+      "didPrSubmit" -> false
     )
   )
 
@@ -85,7 +87,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
 
         running(application) {
           val request =
-            FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, journeyRole).url)
+            FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, CheckMode, journeyRole).url)
           val result = route(application, request).value
           val view = application.injector.instanceOf[ChangePrAddressView]
 
@@ -93,6 +95,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
           contentAsString(result) mustBe view(
             formProvider(address.country).fill(address),
             srn,
+            CheckMode,
             journeyRole,
             displayName,
             isUkAddress = true
@@ -103,7 +106,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
       s"must save the edited address, retain the country and PR details, and return to CYA for ${journeyRole.name}" in {
         val mockUserAnswersService = mock[UserAnswersService]
         when(mockUserAnswersService.set(any())(using any(), any()))
-          .thenReturn(Future.successful(Right(emptyUserAnswers)))
+          .thenReturn(Future.successful(Right(userAnswers)))
 
         val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true)
           .overrides(bind[UserAnswersService].toInstance(mockUserAnswersService))
@@ -111,7 +114,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
 
         running(application) {
           val request =
-            FakeRequest(POST, routes.ChangePrAddressController.onSubmit(srn, journeyRole).url)
+            FakeRequest(POST, routes.ChangePrAddressController.onSubmit(srn, CheckMode, journeyRole).url)
               .withFormUrlEncodedBody(
                 "addressLine1" -> "1 Line",
                 "addressLine2" -> "",
@@ -161,7 +164,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
 
         running(application) {
           val request =
-            FakeRequest(POST, routes.ChangePrAddressController.onSubmit(srn, journeyRole).url)
+            FakeRequest(POST, routes.ChangePrAddressController.onSubmit(srn, CheckMode, journeyRole).url)
               .withFormUrlEncodedBody(
                 "addressLine1" -> "%",
                 "addressLine2" -> "",
@@ -193,7 +196,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrIndividual).url)
+          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrIndividual).url)
         val result = route(application, request).value
 
         status(result) mustBe OK
@@ -214,7 +217,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrIndividual).url)
+          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrIndividual).url)
         val result = route(application, request).value
 
         status(result) mustBe SEE_OTHER
@@ -228,7 +231,7 @@ class ChangePrAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrOrganisation).url)
+          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrOrganisation).url)
         val result = route(application, request).value
 
         status(result) mustBe SEE_OTHER
@@ -241,11 +244,52 @@ class ChangePrAddressControllerSpec extends SpecBase {
 
       running(application) {
         val request =
-          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, JourneyRole.PrIndividual).url)
+          FakeRequest(GET, routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrIndividual).url)
         val result = route(application, request).value
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result).value mustBe routes.JourneyRecoveryController.onPageLoad().url
+      }
+    }
+
+    "must redirect to didPrSubmit when submitting in checkMode and didPrSubmit is missing" in {
+      val individualAnswers = emptyUserAnswers
+        .copy(
+          data = Json.obj(
+            "prDetails" -> Json.obj(
+              "individual" -> (Json.toJsObject(address) ++ Json.obj(
+                "title" -> "Mrs",
+                "firstForename" -> "Firstnamethree",
+                "secondForename" -> "Middlenametwo",
+                "surname" -> "Surnametwo"
+              ))
+            )
+          )
+        )
+
+      val mockUserAnswersService = mock[UserAnswersService]
+      when(mockUserAnswersService.set(any())(using any(), any()))
+        .thenReturn(Future.successful(Right(individualAnswers)))
+
+      val application = applicationBuilder(userAnswers = Some(individualAnswers), usesSession = true)
+        .overrides(bind[UserAnswersService].toInstance(mockUserAnswersService))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, routes.ChangePrAddressController.onPageLoad(srn, CheckMode, JourneyRole.PrIndividual).url)
+            .withFormUrlEncodedBody(
+              "addressLine1" -> "1 Line",
+              "addressLine2" -> "",
+              "addressLine3" -> "",
+              "addressLine4" -> "City",
+              "postCode" -> "NE2 2AA"
+            )
+
+        val result = route(application, request).value
+
+        status(result) mustBe SEE_OTHER
+        redirectLocation(result).value mustBe routes.DidPrSubmitController.onPageLoad(srn, CheckMode).url
       }
     }
   }

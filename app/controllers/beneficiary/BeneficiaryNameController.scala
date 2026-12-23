@@ -162,8 +162,10 @@ class BeneficiaryNameController @Inject() (
         }
       case JourneyRole.BeneficiaryTrust =>
         mode match {
-          case NormalMode =>
+          case NormalMode if userAnswers.get(BeneficiaryAddressPage(index)).isEmpty =>
             controllers.beneficiary.routes.BeneficiaryAddressController.start(srn, index, NormalMode)
+          case NormalMode =>
+            controllers.beneficiary.routes.ChangeBeneficiaryAddressController.onPageLoad(srn, index, NormalMode)
           case CheckMode if userAnswers.get(BeneficiaryAddressPage(index)).isEmpty =>
             controllers.beneficiary.routes.BeneficiaryAddressController.start(srn, index, CheckMode)
           case CheckMode => controllers.beneficiary.routes.ChangeBeneficiaryDetailsController.onPageLoad(srn, index)

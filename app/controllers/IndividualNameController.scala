@@ -163,10 +163,14 @@ class IndividualNameController @Inject() (
     mode match {
       case NormalMode =>
         journeyRole match {
+          case JourneyRole.PrIndividual if userAnswers.get(PrIndividualAddressPage).isEmpty =>
+            routes.AddressLookupStartController.start(srn, NormalMode, journeyRole)
           case JourneyRole.PrIndividual =>
+            routes.ChangePrAddressController.onPageLoad(srn, NormalMode, JourneyRole.PrIndividual)
+          case JourneyRole.PrOrganisation if userAnswers.get(PrOrganisationAddressPage).isEmpty =>
             routes.AddressLookupStartController.start(srn, NormalMode, journeyRole)
           case JourneyRole.PrOrganisation =>
-            routes.AddressLookupStartController.start(srn, NormalMode, journeyRole)
+            routes.ChangePrAddressController.onPageLoad(srn, NormalMode, JourneyRole.PrOrganisation)
           case JourneyRole.Deceased =>
             routes.HasNinoController.onPageLoad(srn, NormalMode)
           case _ => routes.JourneyRecoveryController.onPageLoad()

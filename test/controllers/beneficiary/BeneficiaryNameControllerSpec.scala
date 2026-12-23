@@ -330,6 +330,30 @@ class BeneficiaryNameControllerSpec extends BeneficiarySpecBase {
       }
     }
 
+    "must redirect to change beneficiary address when name is submitted and address is present" in {
+      val mockConnector = mock[InheritanceTaxOnPensionsConnector]
+      when(mockConnector.setUserAnswers(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(Right(be)))
+      val application = applicationBuilder(Some(userAnswersWithMultipleBeneficiaries), usesSession = true)
+        .overrides(bind[InheritanceTaxOnPensionsConnector].toInstance(mockConnector))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(
+            POST,
+            controllers.beneficiary.routes.BeneficiaryNameController
+              .onSubmit(srn, NormalMode, testIndex, BeneficiaryTrust)
+              .url
+          )
+            .withFormUrlEncodedBody(validFormData*)
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual controllers.beneficiary.routes.ChangeBeneficiaryAddressController.onPageLoad(srn, testIndex, NormalMode).url
+      }
+    }
+
     "must preserve the trust name when updating the trust representative name" in {
 
       val updatedName = IndividualName(

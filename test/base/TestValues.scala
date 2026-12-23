@@ -212,7 +212,15 @@ trait TestValues extends Generators {
                   )
                 ),
                 "hasNino" -> false,
-                "reasonNoNino" -> "r"
+                "reasonNoNino" -> "r",
+                "beneficiaryAddress" -> Json.obj(
+                  "addressLine1" -> "line1",
+                  "addressLine4" -> "line4",
+                  "postCode" -> "ZZ1 1ZZ",
+                  "country" -> "GB"
+                ),
+                "beneficiaryIhtPayable" -> 60.0,
+                "beneficiaryInterestPayable" -> 6.0
               ),
               Json.obj(
                 "beneficiaryType" -> "trust",
@@ -222,7 +230,15 @@ trait TestValues extends Generators {
                     "firstForename" -> "rep",
                     "surname" -> "rep"
                   )
-                )
+                ),
+                "beneficiaryAddress" -> Json.obj(
+                  "addressLine1" -> "line1",
+                  "addressLine4" -> "line4",
+                  "postCode" -> "ZZ1 1ZZ",
+                  "country" -> "GB"
+                ),
+                "beneficiaryIhtPayable" -> 60.0,
+                "beneficiaryInterestPayable" -> 6.0
               )
             )
           )

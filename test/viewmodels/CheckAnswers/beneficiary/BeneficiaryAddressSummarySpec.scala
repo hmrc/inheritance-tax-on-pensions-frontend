@@ -18,7 +18,7 @@ package viewmodels.CheckAnswers.beneficiary
 
 import play.api.test.Helpers.stubMessages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
-import models.PrAddress
+import models.{CheckMode, PrAddress}
 import pages.beneficiary.BeneficiaryAddressPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
@@ -53,7 +53,7 @@ class BeneficiaryAddressSummarySpec extends SpecBase {
       row.key.content mustBe Text(messages("beneficiaryAddress.checkYourAnswersLabel"))
       row.value.content mustBe HtmlContent("21 RB Road<br>Random<br>ABville<br>LL1 4LL")
       row.actions.value.items.head.href mustBe controllers.beneficiary.routes.ChangeBeneficiaryAddressController
-        .onPageLoad(srn, 0)
+        .onPageLoad(srn, 0, CheckMode)
         .url
     }
 

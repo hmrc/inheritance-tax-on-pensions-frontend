@@ -304,6 +304,32 @@ class IndividualNameControllerSpec extends SpecBase {
       }
     }
 
+    "must redirect to Change PR Address when name is submitted in NormalMode and address is present" in {
+
+      val existingAnswers = userAnswersWithPrDetails(JourneyRole.PrIndividual, Some(testPrAddress))
+
+      val mockConnector = mock[InheritanceTaxOnPensionsConnector]
+      when(mockConnector.setUserAnswers(any(), any(), any(), any(), any())(using any()))
+        .thenReturn(Future.successful(Right(emptyUserAnswers)))
+
+      val application = applicationBuilder(userAnswers = Some(existingAnswers), usesSession = true)
+        .overrides(bind[InheritanceTaxOnPensionsConnector].toInstance(mockConnector))
+        .build()
+
+      running(application) {
+        val request =
+          FakeRequest(POST, routes.IndividualNameController.onSubmit(srn, NormalMode, JourneyRole.PrIndividual).url)
+            .withFormUrlEncodedBody(validFormData*)
+
+        val result = route(application, request).value
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.ChangePrAddressController
+          .onPageLoad(srn, NormalMode, JourneyRole.PrIndividual)
+          .url
+      }
+    }
+
     "must redirect to Journey Recovery for a GET when the journey role is unknown" in {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers), usesSession = true).build()

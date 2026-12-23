@@ -32,11 +32,11 @@
     govukButton: GovukButton
 )
 
-@(form: Form[?], srn: Srn, journeyRole: JourneyRole, displayName: String, isUkAddress: Boolean)(implicit request: Request[?], messages: Messages)
+@(form: Form[?], srn: Srn, mode: Mode, journeyRole: JourneyRole, displayName: String, isUkAddress: Boolean)(implicit request: Request[?], messages: Messages)
 
 @layout(pageTitle = title(form, messages("changePrAddress.title"))) {
 
-    @formHelper(action = routes.ChangePrAddressController.onSubmit(srn, journeyRole), Symbol("autoComplete") -> "off") {
+    @formHelper(action = routes.ChangePrAddressController.onSubmit(srn, mode, journeyRole), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))
