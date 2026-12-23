@@ -16,7 +16,7 @@
 
 package controllers
 
-import services.{LockService, ReportSubmissionService}
+import services.{EmailService, LockService, ReportSubmissionService}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import pages.PaymentNoticeDatePage
 import config.Constants._
@@ -27,7 +27,7 @@ import uk.gov.hmrc.play.http.HeaderCarrierConverter
 import views.html.PsaDeclarationView
 import models.SchemeId.Srn
 
-import scala.concurrent.ExecutionContext
+import scala.concurrent.{ExecutionContext, Future}
 
 import javax.inject.Inject
 
@@ -40,7 +40,8 @@ class PsaDeclarationController @Inject() (
   reportSubmissionService: ReportSubmissionService,
   val controllerComponents: MessagesControllerComponents,
   view: PsaDeclarationView,
-  lockService: LockService
+  lockService: LockService,
+  emailService: EmailService
 )(implicit ec: ExecutionContext)
     extends IhtpBaseController {
 
@@ -58,20 +59,32 @@ class PsaDeclarationController @Inject() (
       .andThen(requireData)
       .async { implicit request =>
         implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
-        reportSubmissionService.submitReport(request.userAnswers)(using hc, request.request).map {
+        reportSubmissionService.submitReport(request.userAnswers)(using hc, request.request).flatMap {
           case Right(submissionResponse) =>
-            lockService
-              .releaseLock(s"${srn.value}-${request.userAnswers.uuid}", request.request.getUserId)
-              .failed
-              .foreach(_ => ())
-            Redirect(routes.ConfirmationController.onPageLoad(srn))
-              .addingToSession(PAYMENT_REFERENCE -> submissionResponse.success.ihtResponse.ihtPaymentReference)
-              .addingToSession(FORM_BUNDLE_NO -> submissionResponse.success.ihtResponse.formBundleNo)
-              .addingToSession(DUE_DATE -> calculateDueDateDefaultToNow(request.userAnswers.get(PaymentNoticeDatePage)))
-              .addingToSession(NEED_TO_PAY -> calculateNeedToPay(request.userAnswers))
+            emailService
+              .sendEmail(
+                request.request.minimalDetails.email.decryptedValue,
+                loggedInUserNameOrBlank(using request.request),
+                submissionResponse.success.ihtResponse.ihtPaymentReference
+              )
+              .map { _ =>
+                lockService
+                  .releaseLock(s"${srn.value}-${request.userAnswers.uuid}", request.request.getUserId)
+                  .failed
+                  .foreach(_ => ())
+                Redirect(routes.ConfirmationController.onPageLoad(srn))
+                  .addingToSession(PAYMENT_REFERENCE -> submissionResponse.success.ihtResponse.ihtPaymentReference)
+                  .addingToSession(FORM_BUNDLE_NO -> submissionResponse.success.ihtResponse.formBundleNo)
+                  .addingToSession(
+                    DUE_DATE -> calculateDueDateDefaultToNow(request.userAnswers.get(PaymentNoticeDatePage))
+                  )
+                  .addingToSession(NEED_TO_PAY -> calculateNeedToPay(request.userAnswers))
+              }
+
           case Left(errorResponse) if errorResponse.message.contains("duplicate submission") =>
-            logAndDuplicateSubmissionError(srn, "duplicate submission error received")
-          case Left(_) => logAndJourneyRecovery("unable to submit the IHTP report")
+            Future.successful(logAndDuplicateSubmissionError(srn, "duplicate submission error received"))
+
+          case Left(_) => Future.successful(logAndJourneyRecovery("unable to submit the IHTP report"))
         }
       }
 }
