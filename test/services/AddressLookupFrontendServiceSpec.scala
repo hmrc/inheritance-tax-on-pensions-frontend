@@ -19,15 +19,16 @@ package services
 import play.api.test.FakeRequest
 import connectors.AddressLookupFrontendConnector
 import config.FrontendAppConfig
-import models.addresslookup._
+import models.addresslookup.*
 import base.SpecBase
 import uk.gov.hmrc.http.HeaderCarrier
 import models.{JourneyRole, NormalMode}
 import play.api.i18n.MessagesApi
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.{any, eq => eqTo}
-import play.api.test.Helpers.{running, GET}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import play.api.test.Helpers.{GET, running}
 import org.mockito.Mockito.{verify, when}
+import uk.gov.hmrc.hmrcfrontend.config.AccessibilityStatementConfig
 
 import scala.concurrent.Future
 
@@ -58,7 +59,8 @@ class AddressLookupFrontendServiceSpec extends SpecBase {
           val config = application.injector.instanceOf[FrontendAppConfig]
           val messagesApi = application.injector.instanceOf[MessagesApi]
           val countryService = application.injector.instanceOf[CountryService]
-          val service = new AddressLookupFrontendService(config, mockConnector, messagesApi, countryService)
+          val accessibilityStatementConfig = application.injector.instanceOf[AccessibilityStatementConfig]
+          val service = new AddressLookupFrontendService(config, mockConnector, messagesApi, countryService, accessibilityStatementConfig)
 
           when(mockConnector.initJourney(any[AlfJourneyConfig]())(using any()))
             .thenReturn(Future.successful("/lookup-address"))
@@ -73,6 +75,7 @@ class AddressLookupFrontendServiceSpec extends SpecBase {
           val journeyConfig = configCaptor.getValue
           journeyConfig.options.continueUrl mustBe config.addressLookupContinueUrl(srn, NormalMode, journeyRole)
           journeyConfig.options.signOutHref mustBe config.signOutSurveyUrl
+          journeyConfig.options.accessibilityFooterUrl mustBe accessibilityStatementConfig.url.get
           journeyConfig.options.phaseFeedbackLink mustBe config.feedbackUrl
           journeyConfig.options.allowedCountryCodes mustBe Some(countryService.countries.map(_.code))
           journeyConfig.options.selectPageConfig.showNoneOfTheseOption mustBe false
@@ -111,7 +114,8 @@ class AddressLookupFrontendServiceSpec extends SpecBase {
           val connector = mock[AddressLookupFrontendConnector]
           val countryService = app.injector.instanceOf[CountryService]
           val messagesApi = app.injector.instanceOf[MessagesApi]
-          val service = new AddressLookupFrontendService(config, connector, messagesApi, countryService)
+          val accessibilityStatementConfig = app.injector.instanceOf[AccessibilityStatementConfig]
+          val service = new AddressLookupFrontendService(config, connector, messagesApi, countryService, accessibilityStatementConfig)
           val name = if (role == JourneyRole.BeneficiaryTrust) trustName else individualNameFormatted
           when(connector.initJourney(any[AlfJourneyConfig]())(using any()))
             .thenReturn(Future.successful("/lookup-address"))
@@ -161,7 +165,8 @@ class AddressLookupFrontendServiceSpec extends SpecBase {
         .thenReturn(Future.successful(expectedAddress))
 
       val mockCountryService = mock[CountryService]
-      val service = new AddressLookupFrontendService(mockConfig, mockConnector, mockMessagesApi, mockCountryService)
+      val mockAccessibilityStatementConfig = mock[AccessibilityStatementConfig]
+      val service = new AddressLookupFrontendService(mockConfig, mockConnector, mockMessagesApi, mockCountryService, mockAccessibilityStatementConfig)
 
       service.getAddress("GB123").futureValue mustBe expectedAddress
       verify(mockConnector).getAddress(eqTo("GB123"))(using any())
