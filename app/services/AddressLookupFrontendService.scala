@@ -24,6 +24,7 @@ import models.addresslookup._
 import uk.gov.hmrc.http.HeaderCarrier
 import models.{JourneyRole, Mode}
 import play.api.i18n.MessagesApi
+import uk.gov.hmrc.hmrcfrontend.config.AccessibilityStatementConfig
 
 import scala.concurrent.Future
 
@@ -33,7 +34,8 @@ class AddressLookupFrontendService @Inject() (
   config: FrontendAppConfig,
   connector: AddressLookupFrontendConnector,
   messagesApi: MessagesApi,
-  countryService: CountryService
+  countryService: CountryService,
+  accessibilityStatementConfig: AccessibilityStatementConfig
 ) {
 
   def initJourney(srn: Srn, mode: Mode, name: String, journeyRole: JourneyRole, representativeShortName: String)(
@@ -68,6 +70,7 @@ class AddressLookupFrontendService @Inject() (
       options = AlfOptions(
         continueUrl = continueUrl,
         signOutHref = config.signOutSurveyUrl,
+        accessibilityFooterUrl = accessibilityStatementConfig.url.getOrElse(""),
         deskProServiceName = config.appName,
         phaseFeedbackLink = config.feedbackUrl,
         allowedCountryCodes = Some(countryService.countries.map(_.code)),

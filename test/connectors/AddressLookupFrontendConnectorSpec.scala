@@ -47,6 +47,7 @@ class AddressLookupFrontendConnectorSpec extends SpecBase {
     options = AlfOptions(
       continueUrl = "/continue",
       signOutHref = "/sign-out",
+      accessibilityFooterUrl = "/accessibility",
       deskProServiceName = "inheritance-tax-on-pensions-frontend",
       phaseFeedbackLink = "/feedback",
       manualAddressEntryConfig = AlfManualAddressEntryConfig(AlfMandatoryFields())
