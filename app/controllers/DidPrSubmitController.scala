@@ -17,7 +17,7 @@
 package controllers
 
 import services.UserAnswersService
-import utils.PrNameHelper
+import utils.{CheckYourAnswersHelper, PrNameHelper}
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import pages.{DidPrSubmitPage, PaymentNoticeDatePage}
 import controllers.actions._
@@ -58,9 +58,16 @@ class DidPrSubmitController @Inject() (
               case Some(value) =>
                 form.fill(value)
             }
-            Ok(view(preparedForm, srn, mode, prName))
+
+            Ok(view(preparedForm, srn, mode, prName, showHint(request.userAnswers)))
         }
       }
+
+  private def showHint(userAnswers: UserAnswers) = {
+    val numberOfBeneficiaries =
+      userAnswers.get(pages.beneficiary.BeneficiariesPage()).map(_.beneficiaries.size).getOrElse(0)
+    numberOfBeneficiaries > 0 && userAnswers.get(DidPrSubmitPage).isDefined
+  }
 
   def onSubmit(srn: Srn, mode: Mode): Action[AnyContent] =
     identify
@@ -74,7 +81,8 @@ class DidPrSubmitController @Inject() (
           form
             .bindFromRequest()
             .fold(
-              formWithErrors => Future.successful(BadRequest(view(formWithErrors, srn, mode, prName))),
+              formWithErrors =>
+                Future.successful(BadRequest(view(formWithErrors, srn, mode, prName, showHint(request.userAnswers)))),
               value =>
                 for {
                   updatedAnswers <- Future.fromTry(request.userAnswers.set(DidPrSubmitPage, value))
@@ -89,6 +97,9 @@ class DidPrSubmitController @Inject() (
       case NormalMode => routes.PaymentNoticeDateController.onPageLoad(srn, NormalMode)
       case CheckMode if userAnswers.get(PaymentNoticeDatePage).isEmpty =>
         routes.PaymentNoticeDateController.onPageLoad(srn, CheckMode)
-      case CheckMode => routes.CheckYourAnswersController.onPageLoad(srn)
+      case CheckMode =>
+        CheckYourAnswersHelper
+          .findPageToContinue(userAnswers, srn)
+          .getOrElse(routes.CheckYourAnswersController.onPageLoad(srn))
     }
 }

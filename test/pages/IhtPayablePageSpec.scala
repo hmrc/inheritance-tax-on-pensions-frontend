@@ -39,7 +39,13 @@ class IhtPayablePageSpec extends AnyFreeSpec with Matchers with TryValues {
     }
 
     "must clear the amount when beneficiaries become known or the answer is removed" in {
-      val updated = answers.set(IhtPayablePage, BigDecimal("1234.56")).success.value
+      val updated = answers
+        .set(AreBeneficiariesKnownPage, false)
+        .success
+        .value
+        .set(IhtPayablePage, BigDecimal("1234.56"))
+        .success
+        .value
       updated.set(AreBeneficiariesKnownPage, true).success.value.get(IhtPayablePage) mustBe None
       updated.remove(AreBeneficiariesKnownPage).success.value.get(IhtPayablePage) mustBe None
     }

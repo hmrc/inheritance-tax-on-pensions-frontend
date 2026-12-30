@@ -30,7 +30,11 @@ case class BeneficiaryTypePage(index: Int) extends QuestionPage[BeneficiaryType]
 
   override def toString: String = "beneficiaryType"
 
-  override def cleanup(value: Option[BeneficiaryType], userAnswers: UserAnswers): Try[UserAnswers] =
+  override def cleanup(
+    value: Option[BeneficiaryType],
+    userAnswers: UserAnswers,
+    previousUserAnswers: Option[UserAnswers]
+  ): Try[UserAnswers] =
     value match {
       case Some(BeneficiaryType.Trust) =>
         for {
@@ -57,6 +61,6 @@ case class BeneficiaryTypePage(index: Int) extends QuestionPage[BeneficiaryType]
           .remove(BeneficiaryIhtPayablePage(index))
           .get
           .remove(BeneficiaryInterestPayablePage(index))
-      case _ => super.cleanup(value, userAnswers)
+      case _ => super.cleanup(value, userAnswers, previousUserAnswers)
     }
 }

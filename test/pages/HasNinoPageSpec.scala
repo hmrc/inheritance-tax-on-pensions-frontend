@@ -34,7 +34,7 @@ class HasNinoPageSpec extends SpecBase {
     "must call super.cleanup when value is None" in {
       val userAnswers = emptyUserAnswers
 
-      val result = HasNinoPage.cleanup(None, userAnswers)
+      val result = HasNinoPage.cleanup(None, userAnswers, None)
 
       result.success.value mustEqual userAnswers
     }
@@ -45,7 +45,7 @@ class HasNinoPageSpec extends SpecBase {
         .success
         .value
 
-      val result = HasNinoPage.cleanup(Some(true), userAnswers).success.value
+      val result = HasNinoPage.cleanup(Some(true), userAnswers, Some(emptyUserAnswers)).success.value
 
       result.get(NoNinoReasonPage) mustBe None
     }
@@ -56,7 +56,7 @@ class HasNinoPageSpec extends SpecBase {
         .success
         .value
 
-      val result = HasNinoPage.cleanup(Some(false), userAnswers).success.value
+      val result = HasNinoPage.cleanup(Some(false), userAnswers, Some(emptyUserAnswers)).success.value
 
       result.get(NinoPage) mustBe None
     }

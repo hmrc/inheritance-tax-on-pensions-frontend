@@ -24,15 +24,15 @@ import uk.gov.hmrc.http.HeaderCarrier
 import scala.concurrent.Future
 
 class EmailService @Inject() (
-                               emailConnector: EmailConnector,
-                               config: FrontendAppConfig
-                             ) {
+  emailConnector: EmailConnector,
+  config: FrontendAppConfig
+) {
 
   def sendEmail(
-                 email: String,
-                 name: String,
-                 paymentReference: String
-               )(implicit hc: HeaderCarrier): Future[EmailStatus] = {
+    email: String,
+    name: String,
+    paymentReference: String
+  )(implicit hc: HeaderCarrier): Future[EmailStatus] = {
 
     val templateParams = Map(
       "userName" -> name,

@@ -213,8 +213,7 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
     }
 
     s"must redirect to ihtPayable when submitting in CheckMode and ihtPayable is missing" in {
-      val userAnswers = individualBeneficiaryUserAnswers.set(BeneficiaryAddressPage(0), testPrAddress)
-        .get
+      val userAnswers = individualBeneficiaryUserAnswers.set(BeneficiaryAddressPage(0), testPrAddress).get
 
       val mockUserAnswersService = mock[UserAnswersService]
       when(mockUserAnswersService.set(any())(using any(), any()))
@@ -238,7 +237,9 @@ class ChangeBeneficiaryAddressControllerSpec extends SpecBase {
         val result = route(application, request).value
 
         status(result) mustBe SEE_OTHER
-        redirectLocation(result).value mustBe routes.BeneficiaryIhtPayableController.onPageLoad(srn, testIndex, CheckMode).url
+        redirectLocation(result).value mustBe routes.BeneficiaryIhtPayableController
+          .onPageLoad(srn, testIndex, CheckMode)
+          .url
       }
     }
   }

@@ -26,7 +26,7 @@
     govukButton: GovukButton
 )
 
-@(form: Form[?], srn: Srn, mode: Mode, prName: String)(implicit request: Request[?], messages: Messages)
+@(form: Form[?], srn: Srn, mode: Mode, prName: String, showHint: Boolean)(implicit request: Request[?], messages: Messages)
 
 @layout(pageTitle = title(form, messages("didPrSubmit.title"))) {
 
@@ -45,6 +45,7 @@
                     RadioItem(id = Some("value-no"), value = Some("false"), content = Text(messages("didPrSubmit.someoneElse")))
                 )
             )
+            .withConditionalHint(showHint, Hint(content = messages("didPrSubmit.hint")))
         )
 
         @govukButton(

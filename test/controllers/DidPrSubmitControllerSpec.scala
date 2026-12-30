@@ -16,15 +16,16 @@
 
 package controllers
 
-import play.api.test.FakeRequest
 import connectors.InheritanceTaxOnPensionsConnector
 import pages._
 import play.api.inject.bind
 import views.html.DidPrSubmitView
-import base.SpecBase
+import base.{SpecBase, TestValues}
 import forms.DidPrSubmitFormProvider
 import models._
 import org.mockito.ArgumentMatchers.any
+import models.JourneyRole.PrIndividual
+import play.api.test.FakeRequest
 import play.api.test.Helpers._
 import org.mockito.Mockito.{verify, when}
 import org.mockito.ArgumentCaptor
@@ -32,7 +33,7 @@ import org.scalatestplus.mockito.MockitoSugar
 
 import scala.concurrent.Future
 
-class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
+class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar with TestValues {
 
   private def assertSubmitterOptions(html: String, prName: String): Unit = {
     val document = org.jsoup.Jsoup.parse(html)
@@ -75,7 +76,7 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual OK
         assertSubmitterOptions(contentAsString(result), individualNameFormatted)
-        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted)(using
+        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted, false)(using
           request,
           messages(application)
         ).toString
@@ -95,7 +96,7 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
 
         status(result) mustEqual OK
         assertSubmitterOptions(contentAsString(result), individualNameFormatted)
-        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted)(using
+        contentAsString(result) mustEqual view(form, srn, NormalMode, individualNameFormatted, false)(using
           request,
           messages(application)
         ).toString
@@ -118,11 +119,38 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
 
           status(result) mustEqual OK
           org.jsoup.Jsoup.parse(contentAsString(result)).select("input[checked]").attr("value") mustBe answer.toString
-          contentAsString(result) mustEqual view(form.fill(answer), srn, NormalMode, individualNameFormatted)(using
+          contentAsString(result) mustEqual view(form.fill(answer), srn, NormalMode, individualNameFormatted, false)(
+            using
             request,
             messages(application)
           ).toString
         }
+      }
+    }
+
+    "must populate the view correctly on a GET when the previous answer is tru and there are beneficiaries" in {
+
+      val userAnswers = userAnswersWithMultipleBeneficiaries
+      val uaNameFormatted: String = userAnswersWithMultipleBeneficiaries
+        .get(IndividualNamePage(PrIndividual))
+        .map(name => s"${name.firstForename} ${name.surname}")
+        .getOrElse("")
+
+      val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true).build()
+
+      running(application) {
+        val request = FakeRequest(GET, didPrSubmitRoute)
+
+        val view = application.injector.instanceOf[DidPrSubmitView]
+
+        val result = route(application, request).value
+
+        status(result) mustEqual OK
+        org.jsoup.Jsoup.parse(contentAsString(result)).select("input[checked]").attr("value") mustBe "true"
+        contentAsString(result) mustEqual view(form.fill(true), srn, NormalMode, uaNameFormatted, true)(using
+          request,
+          messages(application)
+        ).toString
       }
     }
 
@@ -237,35 +265,41 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
         redirectLocation(result).value mustEqual routes.PaymentNoticeDateController.onPageLoad(srn, CheckMode).url
       }
     }
+    Seq(
+      (
+        false,
+        "beneficiary type page",
+        controllers.beneficiary.routes.BeneficiaryTypeController.onPageLoad(srn, 0, NormalMode).url
+      ),
+      (true, "CYA page", routes.CheckYourAnswersController.onPageLoad(srn).url)
+    ).foreach { (answer, page, expectedRedirect) =>
+      s"must redirect to $page when submitted in CheckMode with value $answer and the payment notice date is present" in {
 
-    "must redirect to Check Your Answers when No is submitted in CheckMode and the payment notice date is present" in {
+        val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
+        when(mockInheritanceTaxOnPensionsConnector.setUserAnswers(any(), any(), any(), any(), any())(using any()))
+          .thenReturn(Future.successful(Right(userAnswersWithMultipleBeneficiaries)))
 
-      val mockInheritanceTaxOnPensionsConnector = mock[InheritanceTaxOnPensionsConnector]
-      when(mockInheritanceTaxOnPensionsConnector.setUserAnswers(any(), any(), any(), any(), any())(using any()))
-        .thenReturn(Future.successful(Right(userAnswersWithPrName)))
+        val userAnswers = userAnswersWithMultipleBeneficiaries
+          .set(PaymentNoticeDatePage, testPaymentNoticeDate)
+          .success
+          .value
 
-      val userAnswers = userAnswersWithPrName
-        .set(PaymentNoticeDatePage, testPaymentNoticeDate)
-        .success
-        .value
+        val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true)
+          .overrides(
+            bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector)
+          )
+          .build()
 
-      val application = applicationBuilder(userAnswers = Some(userAnswers), usesSession = true)
-        .overrides(
-          bind[InheritanceTaxOnPensionsConnector].toInstance(mockInheritanceTaxOnPensionsConnector)
-        )
-        .build()
+        running(application) {
+          val request =
+            FakeRequest(POST, routes.DidPrSubmitController.onSubmit(srn, CheckMode).url)
+              .withFormUrlEncodedBody(("value", answer.toString))
 
-      running(application) {
-        val request =
-          FakeRequest(POST, routes.DidPrSubmitController.onSubmit(srn, CheckMode).url)
-            .withFormUrlEncodedBody(("value", "false"))
+          val result = route(application, request).value
 
-        val result = route(application, request).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.CheckYourAnswersController
-          .onPageLoad(srn)
-          .url
+          status(result) mustEqual SEE_OTHER
+          redirectLocation(result).value must endWith(expectedRedirect)
+        }
       }
     }
 
@@ -285,7 +319,7 @@ class DidPrSubmitControllerSpec extends SpecBase with MockitoSugar {
         val result = route(application, request).value
 
         status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, individualNameFormatted)(using
+        contentAsString(result) mustEqual view(boundForm, srn, NormalMode, individualNameFormatted, false)(using
           request,
           messages(application)
         ).toString

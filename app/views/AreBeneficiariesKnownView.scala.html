@@ -25,7 +25,7 @@
     govukButton: GovukButton
 )
 
-@(form: Form[?], srn: Srn, mode: Mode)(implicit request: Request[?], messages: Messages)
+@(form: Form[?], srn: Srn, mode: Mode, showHint: Boolean)(implicit request: Request[?], messages: Messages)
 
 @layout(pageTitle = title(form, messages("areBeneficiariesKnown.title"))) {
 
@@ -36,9 +36,25 @@
         }
 
         @govukRadios(
-            RadiosViewModel.yesNo(
+            RadiosViewModel(
                 field = form("value"),
-                legend = LegendViewModel(messages("areBeneficiariesKnown.heading")).asPageHeading(LegendSize.Large)
+                legend = LegendViewModel(messages("areBeneficiariesKnown.heading")).asPageHeading(LegendSize.Large),
+                items  =     Seq(
+                  RadioItem(
+                    id = Some("yes"),
+                    value = Some("true"),
+                    content = Text(messages("site.yes")),
+                    hint = None
+                  ),
+                  RadioItem(
+                    id = Some(s"no"),
+                    value = Some("false"),
+                    content = Text(messages("site.no")),
+                    hint = if (showHint) Some(
+                      uk.gov.hmrc.govukfrontend.views.viewmodels.hint.Hint(content = Text(messages("areBeneficiariesKnown.hint")))
+                    ) else None
+                  )
+                )
             )
         )
 

@@ -27,9 +27,31 @@ case object AreBeneficiariesKnownPage extends QuestionPage[Boolean] {
 
   override def toString: String = "areBeneficiariesKnown"
 
-  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
-    value match {
-      case Some(false) => Success(userAnswers.copy(data = userAnswers.data - "beneficiaries"))
-      case _ => userAnswers.remove(IhtPayablePage).get.remove(InterestPayablePage)
+  override def cleanup(
+    value: Option[Boolean],
+    userAnswers: UserAnswers,
+    previousUserAnswers: Option[UserAnswers]
+  ): Try[UserAnswers] = {
+    val previousValue = previousUserAnswers.flatMap(_.get(this))
+    (previousValue, value) match {
+      case (Some(true), Some(false)) =>
+        Success(
+          userAnswers
+            .copy(data = userAnswers.data - "beneficiaries")
+            .remove(IhtPayablePage)
+            .get
+            .remove(InterestPayablePage)
+            .get
+        ) // update
+      case (Some(false), Some(true)) => userAnswers.remove(IhtPayablePage).get.remove(InterestPayablePage) // update
+      case (_, None) => // delete
+        userAnswers
+          .copy(data = userAnswers.data - "beneficiaries")
+          .remove(IhtPayablePage)
+          .get
+          .remove(InterestPayablePage)
+      case (_, _) => // unchanged
+        Success(userAnswers)
     }
+  }
 }

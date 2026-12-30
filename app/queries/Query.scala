@@ -31,6 +31,10 @@ trait Gettable[A] extends Query
 
 trait Settable[A] extends Query {
 
-  def cleanup(@nowarn value: Option[A], userAnswers: UserAnswers): Try[UserAnswers] =
+  def cleanup(
+    @nowarn value: Option[A],
+    userAnswers: UserAnswers,
+    @nowarn previousUserAnswers: Option[UserAnswers]
+  ): Try[UserAnswers] =
     Success(userAnswers)
 }

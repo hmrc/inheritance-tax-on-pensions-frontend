@@ -67,7 +67,7 @@ class BeneficiaryInterestPayableEntrySpec extends SpecBase {
       entry.isAllowed(answers) mustBe false
     }
 
-    "must be allowed when areBeneficiariesKnown is unanswered and didPrSubmit is false" in {
+    "must not be allowed when areBeneficiariesKnown is unanswered and didPrSubmit is false" in {
       val answers = individualBeneficiaryUserAnswers
         .remove(AreBeneficiariesKnownPage)
         .success
@@ -75,7 +75,7 @@ class BeneficiaryInterestPayableEntrySpec extends SpecBase {
         .set(DidPrSubmitPage, false)
         .success
         .value
-      entry.isAllowed(answers) mustBe true
+      entry.isAllowed(answers) mustBe false
     }
 
     "must not be allowed when areBeneficiariesKnown is unanswered and didPrSubmit is true" in {

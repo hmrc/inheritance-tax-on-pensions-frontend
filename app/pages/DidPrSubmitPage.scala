@@ -19,7 +19,7 @@ package pages
 import play.api.libs.json.JsPath
 import models.UserAnswers
 
-import scala.util.Try
+import scala.util.{Success, Try}
 
 case object DidPrSubmitPage extends QuestionPage[Boolean] {
 
@@ -27,6 +27,15 @@ case object DidPrSubmitPage extends QuestionPage[Boolean] {
 
   override def toString: String = "didPrSubmit"
 
-  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
-    userAnswers.remove(AreBeneficiariesKnownPage)
+  override def cleanup(
+    value: Option[Boolean],
+    userAnswers: UserAnswers,
+    previousUserAnswers: Option[UserAnswers]
+  ): Try[UserAnswers] = {
+    val previousValue = previousUserAnswers.flatMap(_.get(this))
+    (previousValue, value) match {
+      case (Some(value1), Some(value2)) if value1 != value2 => userAnswers.remove(AreBeneficiariesKnownPage)
+      case _ => Success(userAnswers)
+    }
+  }
 }

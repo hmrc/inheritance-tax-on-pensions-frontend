@@ -27,10 +27,14 @@ case object PrTypePage extends QuestionPage[PrType] {
 
   override def toString: String = "prType"
 
-  override def cleanup(value: Option[PrType], userAnswers: UserAnswers): Try[UserAnswers] =
+  override def cleanup(
+    value: Option[PrType],
+    userAnswers: UserAnswers,
+    previousUserAnswers: Option[UserAnswers]
+  ): Try[UserAnswers] =
     value match {
       case Some(PrType.Organisation) => userAnswers.remove(IndividualNamePage(JourneyRole.PrIndividual))
       case Some(PrType.Individual) => userAnswers.remove(IndividualNamePage(JourneyRole.PrOrganisation))
-      case _ => super.cleanup(value, userAnswers)
+      case _ => super.cleanup(value, userAnswers, previousUserAnswers)
     }
 }

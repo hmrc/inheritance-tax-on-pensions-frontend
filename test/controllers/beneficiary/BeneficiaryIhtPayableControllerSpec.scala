@@ -18,7 +18,6 @@ package controllers.beneficiary
 
 import play.api.test.FakeRequest
 import services.UserAnswersService
-import pages.{AreBeneficiariesKnownPage, DidPrSubmitPage}
 import play.api.inject.bind
 import views.html.CurrencyEntryView
 import models._
@@ -157,9 +156,7 @@ class BeneficiaryIhtPayableControllerSpec extends SpecBase {
             )
             .success
             .value,
-          answers.set(AreBeneficiariesKnownPage, false).success.value,
-          answers.remove(BeneficiaryTypePage(1)).success.value,
-          answers.set(DidPrSubmitPage, true).success.value
+          answers.remove(BeneficiaryTypePage(1)).success.value
         ) ++ (testName match {
           case "individual" =>
             Seq(
